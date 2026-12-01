@@ -4432,7 +4432,7 @@ html body.logo-inq .mark .o .pie.go{opacity:1!important}
     <p class="foot" id="stats" style="text-align:center"></p>
     <p id="joVer" style="text-align:center;font:500 10px/1.4 Unbounded,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.45;margin:18px 0 calc(18px + env(safe-area-inset-bottom,0px))"></p>
     <script>/* Numéro de version affiché en bas de l'accueil (mis à jour à chaque envoi) */
-    window.JO_BUILD = { web:'Quizora · v39 web', apk:39, ios:36 };
+    window.JO_BUILD = { web:'Quizora · v40 web', apk:40, ios:36 };
 /* v604 : MODE VIDÉO (TikTok / YouTube) — UNIQUEMENT sur la page web joute.co/j?video, jamais dans les apps du store :
    3 questions en solo, pas d'écran bouclier, et « Abandonner / Couper le son / +points / Continuer » cachés. */
 window.__JOVID = (function(){ try {
@@ -16716,7 +16716,7 @@ window.joEngrave = (function(){
     var shm = window.joShModel ? window.joShModel() : null; if (shm){ frEl.style.backgroundImage = 'url(' + shm + ')'; box.classList.add('shm'); box.style.setProperty('--shm', 'url(' + shm + ')'); var shbk = window.joShBackFor ? window.joShBackFor() : window.joShBack; if (shbk) box.style.setProperty('--shmb', 'url(' + shbk + ')'); else box.style.removeProperty('--shmb'); if (window.joEngrave){ var eg = document.createElement('div'); eg.className = 'shm-eng'; eg._face = shm; frEl.insertBefore(eg, frEl.firstChild); } var nmc = window.joEngrave ? null : (window.joShModelNm && window.joShModelNm()); if (nmc){ var sn = document.createElement('div'); sn.className = 'shm-nm'; sn.style.cssText = 'top:' + nmc.t + '%;left:' + nmc.l + '%;right:' + nmc.r + '%;height:' + nmc.h + '%'; sn._cfg = nmc; frEl.insertBefore(sn, frEl.firstChild); } } else if (window.__shRed){ frEl.style.backgroundImage = 'url(' + window.__shRed + ')'; var nmd = document.createElement('div'); nmd.className = 'shd-nm'; frEl.insertBefore(nmd, frEl.firstChild); }
     st = { a:-540, v:0, target:0, tx:0, ty:0, rx:0, ry:0, drag:null, counted:false, settled:false, lastSide:0 };
     fill();
-    setTimeout(impact, 120);
+    /* v40 : plus de son d'impact du bouclier à l'ouverture du profil */
     function side(a){ var m = ((a % 360) + 360) % 360; return (m > 90 && m < 270) ? 1 : 0; }
     function loop(){
       raf = requestAnimationFrame(loop);
