@@ -884,7 +884,31 @@ html body.a3.a3-ko #duel #opts .opt.correct{background:#18C964!important;color:#
 html body.a3.a3-ko #duel #opts .opt:disabled:not(.correct):not(.wrong){background:rgba(17,17,17,.18)!important;color:#111!important;-webkit-text-fill-color:#111!important;opacity:.7!important}
 html body.a3.a3-ko #duel .a3ln .ban span{background:#111!important;color:#E8202A!important}
 html body.a3.a3-ko #next{background:#111!important;color:#E4E4E0!important;-webkit-text-fill-color:#E4E4E0!important;border-color:#111!important}
-</style></head><body><div id="a3ix" class="wait" role="button" aria-label="Toucher pour commencer"><div class="in"><div class="dt"></div><div class="band"></div><h1><span>Quiz</span><i>Ora</i></h1><span class="tag">DUELS DE CULTURE GÉNÉRALE</span><p><span>Défie</span><i>le monde.</i></p><div class="go"><span>[ TOUCHE POUR COMMENCER ]</span><span>→</span></div></div></div><script>window.__a3t0=performance.now();(function(){var o=document.getElementById("a3ix"),k=Math.min(innerWidth/390,innerHeight/844);o.style.setProperty("--k",k.toFixed(3));})();</script>
+</style><style id="ipadFit">/* v42 : écran de question sur iPad (écran large et haut) : drapeau/image en grand, réponses agrandies jusqu'en bas, plus de vide */
+@media (min-width:700px) and (min-height:900px){
+html body.a3 #duel#duel{max-width:min(90vw,1000px)!important;width:100%!important;min-height:100dvh!important;box-sizing:border-box!important;padding:3.2vh 0 2.6vh!important;display:flex!important;flex-direction:column!important}
+html body.a3 #duel#duel .a3hero.a3hero{flex:0 0 30vh!important;height:30vh!important;max-height:none!important;margin-bottom:0!important}
+html body.a3 #duel#duel.a3imgq .a3hero.a3hero{flex-basis:46vh!important;height:46vh!important}
+html body.a3 #duel#duel:not(.a3imgq) #qText{font-size:46px!important;line-height:1.08!important}
+html body.a3 #duel#duel:not(.a3imgq) .qcard{margin-top:2vh!important}
+html body.a3 #duel#duel #qImg{top:calc(46vh*.2)!important;bottom:0!important;height:auto!important}
+html body.a3 #duel#duel .meta .l1,html body.a3 #duel#duel .meta .l2{font-size:15px!important;line-height:1.7!important}
+html body.a3 #duel#duel .cd{transform:scale(1.55);transform-origin:0 0}
+html body.a3 #duel#duel .grid{transform:scale(1.45);transform-origin:0 0}
+html body.a3 #duel#duel .num{left:auto!important;right:24%!important}
+html body.a3 #duel#duel .num,html body.a3 #duel#duel .num .b3{font-size:300px!important;line-height:.8!important}
+html body.a3 #duel#duel .a3ln{height:70px!important;margin:1.2vh 0!important}
+html body.a3 #duel#duel #opts{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:14px!important}
+html body.a3 #duel#duel #opts .opt{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:150px!important;grid-template-columns:70px 1fr!important;padding-left:24px!important}
+html body.a3 #duel#duel #opts .opt:nth-child(even){margin-left:48px!important}
+html body.a3 #duel#duel #opts .opt .txt{font-size:44px!important}
+html body.a3 #duel#duel #opts .opt .ltr{font-size:16px!important}
+html body.a3 #duel#duel .status{min-height:0!important;height:auto!important;margin:1vh 0 0!important}
+html body.a3 #duel#duel .duelfoot{margin-top:1.5vh!important}
+html body.a3 #duel#duel .duelfoot button{font-size:15px!important}
+}
+</style>
+</head><body><div id="a3ix" class="wait" role="button" aria-label="Toucher pour commencer"><div class="in"><div class="dt"></div><div class="band"></div><h1><span>Quiz</span><i>Ora</i></h1><span class="tag">DUELS DE CULTURE GÉNÉRALE</span><p><span>Défie</span><i>le monde.</i></p><div class="go"><span>[ TOUCHE POUR COMMENCER ]</span><span>→</span></div></div></div><script>window.__a3t0=performance.now();(function(){var o=document.getElementById("a3ix"),k=Math.min(innerWidth/390,innerHeight/844);o.style.setProperty("--k",k.toFixed(3));})();</script>
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Lanyard */
 .ph.lny-on{overflow:hidden;padding:0!important;min-height:0!important;margin:-4px -12px 0;color:var(--ink,#111)!important;border-bottom:0!important}
 .ph.lny-on .ph-bg,.ph.lny-on::after{display:none!important}
@@ -4432,7 +4456,7 @@ html body.logo-inq .mark .o .pie.go{opacity:1!important}
     <p class="foot" id="stats" style="text-align:center"></p>
     <p id="joVer" style="text-align:center;font:500 10px/1.4 Unbounded,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.45;margin:18px 0 calc(18px + env(safe-area-inset-bottom,0px))"></p>
     <script>/* Numéro de version affiché en bas de l'accueil (mis à jour à chaque envoi) */
-    window.JO_BUILD = { web:'Quizora · v41 web', apk:41, ios:36 };
+    window.JO_BUILD = { web:'Quizora · v42 web', apk:41, ios:36 };
 /* v604 : MODE VIDÉO (TikTok / YouTube) — UNIQUEMENT sur la page web joute.co/j?video, jamais dans les apps du store :
    3 questions en solo, pas d'écran bouclier, et « Abandonner / Couper le son / +points / Continuer » cachés. */
 window.__JOVID = (function(){ try {
