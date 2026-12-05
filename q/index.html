@@ -1275,7 +1275,7 @@ body[data-skin="max"] .sd-r.me{background:#39FF14;color:#000}
 </head><body>
 <script>/* Lien d'invitation : https://joute.co/j/#12345 ou joute://j/12345 -> rejoint la partie */
 (function(){
-  function codeOf(u){ var m = String(u || '').match(/(?:joute\.co\/j\/?[#?/]*(?:c=)?|joute:\/\/j\/?)([0-9]{5})/i); return m ? m[1] : null; }
+  function codeOf(u){ var m = String(u || '').match(/(?:joute\.co\/[jq]\/?[#?/]*(?:c=)?|(?:joute|quizora):\/\/j\/?)([0-9]{5})/i); return m ? m[1] : null; }
   function tryJoin(c, n){ n = n || 0; var ok = false; try { ok = window.joJoin && window.joJoin(c); } catch(e){} if (!ok && n < 40) setTimeout(function(){ tryJoin(c, n + 1); }, 500); }
   window.joOpenInvite = function(u){ var c = codeOf(u); if (c) tryJoin(c); return !!c; };
   function boot(){
@@ -4471,7 +4471,7 @@ html body.logo-inq .mark .o .pie.go{opacity:1!important}
     <p class="foot" id="stats" style="text-align:center"></p>
     <p id="joVer" style="text-align:center;font:500 10px/1.4 Unbounded,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.45;margin:18px 0 calc(18px + env(safe-area-inset-bottom,0px))"></p>
     <script>/* Numéro de version affiché en bas de l'accueil (mis à jour à chaque envoi) */
-    window.JO_BUILD = { web:'Quizora · v55 web', apk:52, ios:37 };
+    window.JO_BUILD = { web:'Quizora · v53 web', apk:53, ios:38 };
 /* v604 : MODE VIDÉO (TikTok / YouTube) — UNIQUEMENT sur la page web joute.co/j?video, jamais dans les apps du store :
    3 questions en solo, pas d'écran bouclier, et « Abandonner / Couper le son / +points / Continuer » cachés. */
 window.__JOVID = (function(){ try {
@@ -11886,7 +11886,7 @@ var THEMES = [
   $('ptQuit').addEventListener('click', backHome);
   $('ptGo').addEventListener('click', function(){ var p = PT; if (p && p.role === 'guest' && p.hostTv){ if (!p.th){ toast('Choisis d’abord un thème.'); return; } ppres({ req:{ t:p.th.t, m:p.th.m || '', go:Date.now() } }); toast('Lancement demandé à la télé…'); return; } ptLaunch(); });
   $('ptPick').addEventListener('click', function(){ var w = $('ptThemesWrap'); w.hidden = !w.hidden; if (!w.hidden && !w.__built){ w.__built = true; themeCards($('ptThemes'), function(t, m){ if (!PT) return; if (PT.role === 'guest' && PT.hostTv){ PT.th = { t:t, m:m || '' }; PT.myTh = Date.now(); ppres({ req:{ t:t, m:m || '', ts:PT.myTh } }); $('ptThemesWrap').hidden = true; renderParty(); return; } if (PT.role !== 'host') return; PT.th = { t:t, m:m || '' }; ppres({ th:PT.th }); $('ptThemesWrap').hidden = true; renderParty(); }, true); Array.prototype.forEach.call($('ptThemes').querySelectorAll('button'), function(b){ b.disabled = false; }); } });
-  $('ptCopy').addEventListener('click', function(){ if (!PT) return; var c = PT.code, u = 'https://joute.co/j/#' + String(c).toUpperCase(); try { navigator.clipboard.writeText(u).then(function(){ toast('Lien copié : ' + u); }, function(){ toast('Code : ' + c); }); } catch(e){ toast('Code : ' + c); } });
+  $('ptCopy').addEventListener('click', function(){ if (!PT) return; var c = PT.code, u = 'https://joute.co/q/#' + String(c).toUpperCase(); try { navigator.clipboard.writeText(u).then(function(){ toast('Lien copié : ' + u); }, function(){ toast('Code : ' + c); }); } catch(e){ toast('Code : ' + c); } });
   $('lbAcc').addEventListener('click', acceptInvite);
   $('lbDec').addEventListener('click', declineInvite);
   $('lbQuit').addEventListener('click', backHome);
@@ -11899,8 +11899,8 @@ var THEMES = [
     else { $('joinMsg').hidden = false; $('codeIn').focus(); }
   });
 
-  /* Partage du code par WhatsApp ou Snapchat : lien direct joute.co/j/#CODE (ouvre la partie) */
-  var JOIN_URL = 'https://joute.co/j/#';
+  /* Partage du code par WhatsApp ou Snapchat : lien direct joute.co/q/#CODE (ouvre la partie dans Quizora) */
+  var JOIN_URL = 'https://joute.co/q/#';
   window.joJoinUrl = function(c){ return JOIN_URL + String(c || '').toUpperCase(); };
   function shareCode(app, kind){
     var code = kind === 'salon' ? (PT && PT.code) : (V && V.code);
@@ -20283,13 +20283,13 @@ html.tv-end #prBg{image-rendering:auto}
 if(window.Capacitor)return;
 var ua=navigator.userAgent,and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 if(!and&&!ios)return;
-var c=(location.hash||location.search||location.pathname.replace(/^\/j\/?/,'')).replace(/[^0-9]/g,'');if(c.length!==5)return;
-var url=and?'intent://j/'+c+'#Intent;scheme=joute;package=app.joute.quiz;end':'joute://j/'+c;
+var c=(location.hash||location.search||location.pathname.replace(/^\/[jq]\/?/,'')).replace(/[^0-9]/g,'');if(c.length!==5)return;
+var url=and?'intent://j/'+c+'#Intent;scheme=joute;package=app.joute.quiz2;end':'quizora://j/'+c;
 var a=document.createElement('a');a.id='openApp';a.href=url;
-a.innerHTML='<b>Ouvrir le duel dans l’app Quizora</b><span>Touche ici pour rejoindre la partie '+c+'</span>';
+a.innerHTML='<b>Ouvrir dans l’app Quizora</b><span>Touche ici pour rejoindre la partie '+c+'</span>';
 var st=document.createElement('style');st.textContent='#openApp{position:fixed;z-index:2147483000;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:16px;background:#111;color:#fff;text-decoration:none;font:600 15px/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)}#openApp b{font-weight:800}#openApp span{opacity:.75;font-size:13px}';
 document.head.appendChild(st);document.body.appendChild(a);
-if(and){try{if(!sessionStorage.getItem('joTry'+c)){sessionStorage.setItem('joTry'+c,'1');location.href='intent://j/'+c+'#Intent;scheme=joute;package=app.joute.quiz;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';}}catch(e){}}
+if(and){try{if(!sessionStorage.getItem('joTry'+c)){sessionStorage.setItem('joTry'+c,'1');location.href='intent://j/'+c+'#Intent;scheme=joute;package=app.joute.quiz2;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';}}catch(e){}}
 }catch(e){}})();</script>
 <script id="a3js">
 /* Refonte A3 « New Wave » : couche d'interface par-dessus Joute (aucune logique de jeu modifiée). */
@@ -21068,8 +21068,6 @@ html body.a3.a3-done #duel#duel.pbAud .a3hero .grid i{animation-play-state:pause
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
-<style id="flagPC">/* v55 : grands écrans seulement, drapeau sans bandes blanches */
-@media (min-width:700px) and (min-height:500px){html body.a3.a3.a3 #duel#duel.a3imgq:has(.qimg svg.flag) .a3hero > .qimg.qimg,html body.a3.a3.a3 #duel#duel.a3imgq:has(.qimg svg.flag) #qImg#qImg,html body.a3.a3.a3 #duel#duel.a3imgq:has(.qimg svg.flag) .a3hero > .qimg svg.flag.flag{background:transparent!important;border:0!important;box-shadow:none!important}}</style>
 <style id="navCenter">html body .a3nav button{text-align:center!important}</style>
 
 <style id="v51salon">
