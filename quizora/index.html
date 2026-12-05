@@ -294,18 +294,13 @@ footer a:hover{color:var(--od)}
 #qzIntro{position:fixed;inset:0;z-index:9999;background:#020404;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease,visibility .55s}
 #qzIntro.out{opacity:0;visibility:hidden}
 #qzIntro video{width:100%;height:100%;object-fit:contain;display:block}
-#qzIntro button{position:absolute;top:calc(18px + env(safe-area-inset-top));font:700 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a;background:rgba(255,255,255,.06);border:1px solid #333;padding:12px 16px;min-height:44px;cursor:pointer}
-#qzIntro button:hover{color:#E4E4E0;border-color:#666}
-#qzSkip{right:20px}#qzSnd{left:20px}
 html.qzi,html.qzi body{overflow:hidden}
 html.qzi .hero,html.qzi .hero *,html.qzi nav.top,html.qzi nav.top *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
 <div id="qzIntro" role="dialog" aria-label="Animation d’ouverture Quizora">
-  <video id="qzV" src="intro.mp4" muted playsinline autoplay preload="auto"></video>
-  <button type="button" id="qzSnd">Activer le son</button>
-  <button type="button" id="qzSkip">Passer →</button>
+  <video id="qzV" src="intro.mp4?v=2" playsinline preload="auto"></video>
 </div>
 <script>
 (function(){
@@ -316,9 +311,9 @@ html.qzi .hero,html.qzi .hero *,html.qzi nav.top,html.qzi nav.top *{animation-pl
   root.classList.add('qzi');
   v.addEventListener('ended', close);
   v.addEventListener('error', close);
-  document.getElementById('qzSkip').addEventListener('click', close);
-  document.getElementById('qzSnd').addEventListener('click', function(){ v.muted=!v.muted; this.textContent=v.muted?'Activer le son':'Couper le son'; if(v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); } });
-  var p=v.play(); if(p&&p.catch) p.catch(function(){ close(); });
+  /* son activé par défaut ; si le navigateur le refuse, lecture muette et son au premier toucher */
+  function unmute(){ v.muted=false; var q=v.play(); if(q&&q.catch) q.catch(function(){ v.muted=true; v.play(); }); }
+  var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; box.addEventListener('click', unmute, {once:true}); var m=v.play(); if(m&&m.catch) m.catch(function(){ close(); }); });
   setTimeout(close, 9000);
 })();
 </script>
