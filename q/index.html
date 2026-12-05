@@ -4471,7 +4471,7 @@ html body.logo-inq .mark .o .pie.go{opacity:1!important}
     <p class="foot" id="stats" style="text-align:center"></p>
     <p id="joVer" style="text-align:center;font:500 10px/1.4 Unbounded,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.45;margin:18px 0 calc(18px + env(safe-area-inset-bottom,0px))"></p>
     <script>/* Numéro de version affiché en bas de l'accueil (mis à jour à chaque envoi) */
-    window.JO_BUILD = { web:'Quizora · v52 web', apk:52, ios:37 };
+    window.JO_BUILD = { web:'Quizora · v53 web', apk:52, ios:37 };
 /* v604 : MODE VIDÉO (TikTok / YouTube) — UNIQUEMENT sur la page web joute.co/j?video, jamais dans les apps du store :
    3 questions en solo, pas d'écran bouclier, et « Abandonner / Couper le son / +points / Continuer » cachés. */
 window.__JOVID = (function(){ try {
@@ -20992,6 +20992,8 @@ try { window.joShImpact = function(){}; } catch(e){}
 #pbB .pbph{position:relative;display:flex;justify-content:center;line-height:0;overflow:hidden}
 #pbB .pbph img{display:block;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 470px);min-height:140px;object-fit:contain;filter:grayscale(1) contrast(1.05);transition:filter .6s}
 #pbB.done .pbph img{filter:none}
+#pbB .pbdr{width:100%;display:flex;justify-content:center}#pbB .pbdr svg.flag{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 470px)!important;filter:none!important}
+html body.a3.a3.a3 #duel#duel #pbB#pbB .pbdr svg.flag,html body[data-skin].a3 #duel#duel #pbB#pbB .pbdr svg.flag{filter:none!important}
 #pbB .pbst{position:absolute;right:12px;bottom:12px;font:900 52px/.8 'Inter Tight','Inter',system-ui,sans-serif;letter-spacing:-.07em;color:#fff;-webkit-text-fill-color:#fff;opacity:0;transform:translateY(12px) scale(.9);transition:.35s cubic-bezier(.3,1.5,.5,1);text-shadow:0 2px 14px rgba(0,0,0,.35)}
 #pbB .pbst i{display:block}
 #pbB.done .pbst{opacity:1;transform:none}
@@ -21023,7 +21025,7 @@ html body.a3.a3-done #duel#duel.pbAud .a3hero .grid i{animation-play-state:pause
     var d=document.getElementById('duel'); if(!d||d.hidden) return;
     var h=d.querySelector('.a3hero'); if(!h) return;
     var qa=document.getElementById('qImg'), aud=!!(qa&&qa.querySelector('.eq')); if(d.classList.contains('pbAud')!==aud) d.classList.toggle('pbAud',aud);
-    var photo=d.classList.contains('a3imgq') && !aud && !!(qa&&qa.querySelector('img'));
+    var flag=qa&&qa.querySelector('svg.flag'); var photo=d.classList.contains('a3imgq') && !aud && !!(qa&&(qa.querySelector('img')||flag));
     if(d.classList.contains('pbPhoto')!==photo) d.classList.toggle('pbPhoto',photo);
     if(!photo){ if(h.style.getPropertyValue('display')==='none') h.style.removeProperty('display'); return; }
     if(!box||!box.isConnected) make(d,h);
@@ -21035,6 +21037,11 @@ html body.a3.a3-done #duel#duel.pbAud .a3hero .grid i{animation-play-state:pause
     var sec=parseFloat(txt(document.getElementById('tSec')).replace(',','.')); box.querySelector('.pbring b').textContent=isNaN(sec)?'':Math.max(0,Math.ceil(sec));
     var f=document.getElementById('tFill'), w=f?parseFloat(f.style.width):NaN; if(!isNaN(w)) box.style.setProperty('--p',Math.max(0,Math.min(1,w/100)));
     box.classList.toggle('urg',!isNaN(sec)&&sec<=5&&sec>0);
+    /* drapeaux : même mise en page que les photos, rien par-dessus */
+    var ph=box.querySelector('.pbph'), pi=ph.querySelector('img'), fb=ph.querySelector('.pbdr');
+    if(!fb){ fb=document.createElement('div'); fb.className='pbdr'; ph.insertBefore(fb,pi); }
+    var fh=flag?flag.outerHTML:''; if(fb._h!==fh){ fb._h=fh; fb.innerHTML=fh; }
+    fb.style.display=flag?'':'none'; pi.style.display=flag?'none':'';
     var im=h.querySelector('.qimg img'), src=im?im.getAttribute('src'):''; if(src&&src!==lastSrc){ lastSrc=src; box.querySelector('.pbph img').src=src; }
     var B=document.body, done=B.classList.contains('a3-done')||B.classList.contains('a3-ok')||B.classList.contains('a3-ko');
     box.classList.toggle('done',done);
