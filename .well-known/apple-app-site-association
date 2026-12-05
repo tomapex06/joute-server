@@ -4,9 +4,43 @@
     "details": [
       {
         "appID": "FGQMB35WMV.app.joute.quiz",
-        "appIDs": ["FGQMB35WMV.app.joute.quiz"],
-        "paths": ["/j", "/j/*"],
-        "components": [{ "/": "/j" }, { "/": "/j/*" }]
+        "appIDs": [
+          "FGQMB35WMV.app.joute.quiz"
+        ],
+        "paths": [
+          "/j",
+          "/j/*"
+        ],
+        "components": [
+          {
+            "/": "/j"
+          },
+          {
+            "/": "/j/*"
+          }
+        ]
+      },
+      {
+        "appID": "FGQMB35WMV.app.joute.quiz2",
+        "appIDs": [
+          "FGQMB35WMV.app.joute.quiz2"
+        ],
+        "paths": [
+          "/q",
+          "/q/",
+          "/q/*"
+        ],
+        "components": [
+          {
+            "/": "/q"
+          },
+          {
+            "/": "/q/"
+          },
+          {
+            "/": "/q/*"
+          }
+        ]
       }
     ]
   }
