@@ -4471,7 +4471,7 @@ html body.logo-inq .mark .o .pie.go{opacity:1!important}
     <p class="foot" id="stats" style="text-align:center"></p>
     <p id="joVer" style="text-align:center;font:500 10px/1.4 Unbounded,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.45;margin:18px 0 calc(18px + env(safe-area-inset-bottom,0px))"></p>
     <script>/* Numéro de version affiché en bas de l'accueil (mis à jour à chaque envoi) */
-    window.JO_BUILD = { web:'Quizora · v44 web', apk:41, ios:37 };
+    window.JO_BUILD = { web:'Quizora · v52 web', apk:52, ios:37 };
 /* v604 : MODE VIDÉO (TikTok / YouTube) — UNIQUEMENT sur la page web joute.co/j?video, jamais dans les apps du store :
    3 questions en solo, pas d'écran bouclier, et « Abandonner / Couper le son / +points / Continuer » cachés. */
 window.__JOVID = (function(){ try {
@@ -4539,6 +4539,29 @@ if (window.__JOVID) document.addEventListener('DOMContentLoaded', function(){ do
         </div>
         <div id="pane_party" hidden>
           <div class="frow" style="justify-content:center"><button type="button" class="btn primary" id="mkParty">Créer un salon</button></div>
+          <style>
+#pjFlip{perspective:900px;margin:14px auto 0;width:min(100%,320px);height:62px}
+#pjFlip .pjB input{font:900 30px 'Inter Tight',sans-serif!important;letter-spacing:.35em!important;text-align:center!important}
+#pjFlip .pjIn{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+#pjFlip.on .pjIn{transform:rotateY(180deg)}
+#pjFlip .pjF,#pjFlip .pjB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+#pjFlip .pjF{background:#fff;border:3px solid #111;font:900 20px 'Inter Tight',sans-serif;letter-spacing:-.03em;color:#111;cursor:pointer;width:100%}
+#pjFlip .pjB{transform:rotateY(180deg);background:#111;padding:0 10px}
+#pjFlip .pjB input{width:100%!important;height:100%!important;border:0!important;background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important;padding:0!important;text-align:center;font:900 30px 'Inter Tight',sans-serif;letter-spacing:.35em;outline:none;caret-color:#FF5500}
+#pjFlip .pjB input::placeholder{color:#777;letter-spacing:.08em;font-size:17px;font-weight:700}
+@media (prefers-reduced-motion:reduce){#pjFlip .pjIn{transition:none}}
+#pjFlip .pjB{transition:background .2s}
+#pjFlip.ok .pjB{background:#1DC86A}
+#pjFlip.ok .pjB input{color:#111!important;-webkit-text-fill-color:#111!important}
+#pjFlip.spin .pjIn{transition:transform .7s cubic-bezier(.5,0,.2,1);transform:rotateY(540deg)}
+#pjFlip.spin .pjF{background:#1DC86A;border-color:#111}
+#pjFlip.spin .pjF{font-size:0}#pjFlip.spin .pjF:after{content:'✓';font:900 30px 'Inter Tight',sans-serif;color:#111}
+</style>
+          <div id="pjFlip"><div class="pjIn">
+            <button type="button" class="pjF" id="pjOpen">Rejoindre un salon</button>
+            <div class="pjB"><input id="pjIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Code à 5 chiffres" autocomplete="off" spellcheck="false" aria-label="Code du salon" tabindex="-1"></div>
+          </div></div>
+          <p class="hint" id="pjMsg" hidden style="margin-top:8px;text-align:center"></p>
           <div class="frow" style="justify-content:center;margin-top:12px"><button type="button" class="btn" id="mkPartyTV">📺 Salon sur la télé</button></div>
         </div>
         <p class="hint" id="netHint" hidden>Le jeu en ligne n’est pas disponible ici (il faut être connecté à Claude, ou configurer le serveur dans l’application).</p>
@@ -7694,14 +7717,22 @@ var THEMES = [
     var fr = new FileReader();
     fr.onload = function(){
       var im = new Image();
-      im.onload = function(){
+      var tries = 0;
+      var draw = function(){
         try {
-          var side = Math.min(im.width, im.height), sx = (im.width - side) / 2, sy = (im.height - side) / 2;
-          var mk = function(px, q){ var c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(im, sx, sy, side, side, 0, 0, px, px); return c.toDataURL('image/jpeg', q); };
-          P.photo = mk(96, 0.82); P.ph40 = mk(44, 0.6); try { P.phL = mk(440, 0.86); } catch(_){} P.av = null; P.avc = null; save(); renderSettings();
+          var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+          var side = Math.min(w, h), sx = (w - side) / 2, sy = (h - side) / 2, blank = false;
+          var mk = function(px, q){ var c = document.createElement('canvas'); c.width = c.height = px; var x = c.getContext('2d'); x.fillStyle = '#E4E4E0'; x.fillRect(0, 0, px, px); x.drawImage(im, sx, sy, side, side, 0, 0, px, px);
+            try { var d = x.getImageData(0, 0, px, px).data, n = 0; for (var k = 0; k < d.length; k += 4 * 37) if (d[k] === 0xE4 && d[k + 1] === 0xE4 && d[k + 2] === 0xE0 || d[k] + d[k + 1] + d[k + 2] < 6) n++; if (n > d.length / (4 * 37) * 0.97) blank = true; } catch(_){}
+            return c.toDataURL('image/jpeg', q); };
+          var ph = mk(96, 0.82), p40 = mk(44, 0.6), pL = null; try { pL = mk(440, 0.86); } catch(_){}
+          if ((!side || blank) && tries++ < 3){ setTimeout(draw, 250); return; }
+          if (!side || blank){ ph = p40 = pL = fr.result; }
+          P.photo = ph; P.ph40 = p40; P.phL = pL; P.av = null; P.avc = null; save(); renderSettings();
           if (V) pres({ ph:P.ph40, av:null }); lbUpdate();
         } catch(e){ toast('Photo illisible.'); }
       };
+      im.onload = function(){ if (im.decode) im.decode().then(draw, draw); else draw(); };
       im.onerror = function(){ toast('Photo illisible.'); };
       im.src = fr.result;
     };
@@ -20373,10 +20404,12 @@ if(and){try{if(!sessionStorage.getItem('joTry'+c)){sessionStorage.setItem('joTry
   function nav(){
     if ($('a3nav')) return;
     var n = document.createElement('nav'); n.id = 'a3nav'; n.className = 'a3nav'; n.setAttribute('aria-label', 'Navigation');
-    n.innerHTML = '<button type="button" class="on" data-a="play">JOUER</button><button type="button" data-a="feed">ACTU</button><button type="button" data-a="friends">AMIS</button><button type="button" data-a="me">MOI</button>';
+    n.innerHTML = '<button type="button" class="on" data-a="play">JOUER</button><button type="button" data-a="salon">SALON</button><button type="button" data-a="feed">ACTU</button><button type="button" data-a="friends">AMIS</button><button type="button" data-a="me">MOI</button>';
     n.addEventListener('click', function(e){
       var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
       var a = b.getAttribute('data-a');
+      if (a === 'salon'){ if (window.joSalonTab) window.joSalonTab(true); return; }
+      if (window.joSalonTab) window.joSalonTab(false);
       if (a === 'play'){ window.scrollTo({ top:0, behavior:'smooth' }); }
       else if (a === 'feed'){ var f = $('heFeed'); if (f) f.click(); }
       else if (a === 'me'){ var m = $('meBtn'); if (m) m.click(); }
@@ -21008,6 +21041,102 @@ html body.a3.a3-done #duel#duel.pbAud .a3hero .grid i{animation-play-state:pause
     var st=box.querySelector('.pbst'), want=B.classList.contains('a3-ok')?'jus<i>te.</i>':B.classList.contains('a3-ko')?'fau<i>x.</i>':'';
     if(st.innerHTML!==want) st.innerHTML=want;
   },60);
+})();
+</script>
+<script>/* v45 : rejoindre un salon par code, entrée auto au 5e chiffre */
+(function(){
+  function init(){
+    var inp=document.getElementById('pjIn'), msg=document.getElementById('pjMsg'); if(!inp) return;
+    var flip=document.getElementById('pjFlip');
+    var mk=document.getElementById('mkParty'); function sz(){ if(mk && mk.offsetWidth){ flip.style.width=mk.offsetWidth+'px'; flip.style.height=mk.offsetHeight+'px'; } } sz(); addEventListener('resize',sz); new MutationObserver(sz).observe(document.getElementById('pane_party'),{attributes:true,attributeFilter:['hidden']});
+    document.getElementById('pjOpen').addEventListener('click',function(){ flip.classList.add('on'); inp.tabIndex=0; inp.value=''; msg.hidden=true; setTimeout(function(){ try{ inp.focus(); }catch(e){} },80); });
+    inp.addEventListener('blur',function(){ setTimeout(function(){ if(!inp.value && !busy){ flip.classList.remove('on'); inp.tabIndex=-1; } },150); });
+    var busy=false;
+    inp.addEventListener('input',function(){
+      inp.value=inp.value.replace(/[^0-9]/g,'').slice(0,5); msg.hidden=true;
+      if(inp.value.length===5 && !busy){
+        busy=true; var c=inp.value; inp.blur(); flip.classList.add('ok');
+        setTimeout(function(){ flip.classList.add('spin'); }, 250);
+        setTimeout(function(){
+          var ok=false; try{ ok=window.joJoin && window.joJoin(c); }catch(e){}
+          if(ok){ inp.value=''; inp.tabIndex=-1; setTimeout(function(){ flip.classList.remove('on','ok','spin'); }, 400); } else { flip.classList.remove('ok','spin'); msg.textContent='Connexion impossible pour le moment, réessaie.'; msg.hidden=false; }
+          busy=false;
+        },1050);
+      }
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<style id="navCenter">html body .a3nav button{text-align:center!important}</style>
+
+<style id="v51salon">
+html body .a3nav{grid-template-columns:repeat(5,1fr)!important;padding-left:12px!important;padding-right:12px!important}
+#slTab{position:fixed;left:0;right:0;top:0;bottom:64px;z-index:39;background:#E4E4E0;color:#111;overflow-y:auto;overflow-x:hidden;font-family:'Inter Tight',sans-serif;padding:calc(env(safe-area-inset-top) + 22px) 24px 28px;box-sizing:border-box}
+#slTab[hidden],body:not(.a3-home) #slTab{display:none!important}
+#slTab *{box-sizing:border-box}
+#slTab .sld{position:absolute;right:-40px;top:70px;width:300px;height:360px;background-image:radial-gradient(#111 1.6px,transparent 2px);background-size:11px 11px;opacity:.35;-webkit-mask:radial-gradient(circle at 60% 45%,#000 10%,transparent 68%);mask:radial-gradient(circle at 60% 45%,#000 10%,transparent 68%);pointer-events:none}
+#slTab .slh{position:relative;font:900 30px 'Inter Tight';letter-spacing:-.06em}
+#slTab .sll{position:relative;display:flex;align-items:center;gap:14px;margin-top:54px;font:400 13px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+#slTab .sll:after{content:'';flex:1;height:3px;background:#111}
+#slTab h1{position:relative;margin:6px 0 0;font:900 clamp(64px,22vw,96px)/.9 'Inter Tight';letter-spacing:-.06em}
+#slTab .slp{position:relative;margin-top:14px;font:500 16px/1.35 'Inter Tight';max-width:30ch;color:#333}
+#slTab .slb{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:44px}
+#slTab #slCreate{width:min(100%,320px);height:62px;background:#111;color:#fff;border:0;font:900 20px 'Inter Tight',sans-serif;letter-spacing:-.03em;cursor:pointer}
+#slTab .slFlip{perspective:900px;width:min(100%,320px);height:62px}
+#slTab .slIn{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+#slTab .slFlip.on .slIn{transform:rotateY(180deg)}
+#slTab .slF,#slTab .slB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+#slTab .slF{background:#fff;border:3px solid #111;font:900 20px 'Inter Tight',sans-serif;letter-spacing:-.03em;color:#111;cursor:pointer;width:100%}
+#slTab .slB{transform:rotateY(180deg);background:#111;padding:0 10px;transition:background .2s}
+#slTab .slB input{width:100%!important;height:100%!important;border:0!important;background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important;padding:0!important;text-align:center!important;font:900 30px 'Inter Tight',sans-serif!important;letter-spacing:.35em!important;outline:none;caret-color:#FF5500}
+#slTab .slB input::placeholder{color:#777;letter-spacing:.08em;font-size:17px;font-weight:700}
+#slTab .slFlip.ok .slB{background:#1DC86A}
+#slTab .slFlip.ok .slB input{color:#111!important;-webkit-text-fill-color:#111!important}
+#slTab .slFlip.spin .slIn{transition:transform .7s cubic-bezier(.5,0,.2,1);transform:rotateY(540deg)}
+#slTab #slMsg{min-height:18px;font:400 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#C23A00;text-align:center}
+@media (prefers-reduced-motion:reduce){#slTab .slIn{transition:none!important}}
+</style>
+<div id="slTab" hidden>
+  <div class="sld" aria-hidden="true"></div>
+  <div class="slh">QuizOra</div>
+  <div class="sll">Entre potes</div>
+  <h1>Salon</h1>
+  <p class="slp">Crée un salon et partage le code, ou entre le code d'un ami. Le thème se choisit ensuite dans le salon.</p>
+  <div class="slb">
+    <button type="button" id="slCreate">Créer un salon</button>
+    <div class="slFlip" id="slFlip"><div class="slIn">
+      <button type="button" class="slF" id="slOpen">Rejoindre un salon</button>
+      <div class="slB"><input id="slIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="Code à 5 chiffres" autocomplete="off" spellcheck="false" aria-label="Code du salon" tabindex="-1"></div>
+    </div></div>
+    <div id="slMsg" aria-live="polite"></div>
+  </div>
+</div>
+<script>/* v51 : onglet SALON (style d'origine) */
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function init(){
+    var tab=$('slTab'), inp=$('slIn'), msg=$('slMsg'), flip=$('slFlip'); if(!tab) return;
+    document.body.appendChild(tab);
+    function fit(){ var n=$('a3nav'); if(n){ var r=n.getBoundingClientRect(); if(r.height) tab.style.bottom=Math.max(0,innerHeight-r.top)+'px'; } }
+    function setOn(a){ var n=$('a3nav'); if(!n) return; Array.prototype.forEach.call(n.querySelectorAll('button[data-a]'),function(b){ b.classList.toggle('on', b.getAttribute('data-a')===a); }); }
+    function reset(){ flip.classList.remove('on','ok','spin'); inp.value=''; inp.tabIndex=-1; msg.textContent=''; }
+    window.joSalonTab=function(on){ tab.hidden=!on; setOn(on?'salon':'play'); if(on){ fit(); reset(); tab.scrollTop=0; } };
+    addEventListener('resize', function(){ if(!tab.hidden) fit(); });
+    $('slCreate').addEventListener('click', function(){ var b=$('mkParty'); if(!b) return; msg.textContent=''; b.click(); setTimeout(function(){ var pt=$('party'); if(pt && !pt.hidden){ window.joSalonTab(false); } else { msg.textContent='Connexion impossible pour le moment, réessaie.'; } }, 300); });
+    $('slOpen').addEventListener('click', function(){ flip.classList.add('on'); inp.tabIndex=0; inp.value=''; msg.textContent=''; setTimeout(function(){ try{ inp.focus(); }catch(e){} },80); });
+    var busy=false;
+    inp.addEventListener('blur', function(){ setTimeout(function(){ if(!inp.value && !busy) reset(); },150); });
+    inp.addEventListener('input', function(){
+      inp.value=inp.value.replace(/[^0-9]/g,'').slice(0,5); msg.textContent='';
+      if(inp.value.length===5 && !busy){ busy=true; var c=inp.value; inp.blur(); flip.classList.add('ok');
+        setTimeout(function(){ flip.classList.add('spin'); }, 250);
+        setTimeout(function(){ var ok=false; try{ ok=window.joJoin && window.joJoin(c); }catch(e){}
+          if(ok){ window.joSalonTab(false); setTimeout(reset, 400); } else { flip.classList.remove('ok','spin'); msg.textContent='Connexion impossible pour le moment, réessaie.'; }
+          busy=false; }, 1050); }
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 </body></html>
