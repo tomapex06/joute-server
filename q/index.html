@@ -19501,6 +19501,39 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
   }
   function rawNonce(){ var a = new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); }
 
+  /* v600 : connexion Google dans le navigateur (hors app) : on part chez Google puis on revient sur cette page avec un jeton (#id_token=…).
+     Google Cloud > ID client « Application Web » > URI de redirection autorisés : https://joute.co/q/ */
+  var G_RET = 'joute-g-ret';
+  function webRedirectUri(){ return location.origin + location.pathname.replace(/[^\/]*$/, ''); }
+  async function webLogin(){
+    var raw = rawNonce(), st = rawNonce().slice(0, 16), hashed = await sha256(raw);
+    sessionStorage.setItem(G_RET, JSON.stringify({ raw:raw, st:st, q:location.search }));
+    var p = new URLSearchParams({ client_id:GOOGLE_WEB_CLIENT_ID, redirect_uri:webRedirectUri(), response_type:'id_token', scope:'openid email profile', nonce:hashed, state:st, prompt:'select_account' });
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p.toString());
+  }
+  /* retour de Google : renvoie { tok, raw, gp } ou { err }, ou null si on ne revient pas de Google */
+  function webReturn(){
+    var h = location.hash || '';
+    if (!/[#&](id_token|error)=/.test(h)) return null;
+    var p = new URLSearchParams(h.slice(1)), s = {};
+    try { s = JSON.parse(sessionStorage.getItem(G_RET) || '{}') || {}; sessionStorage.removeItem(G_RET); } catch(e){}
+    try { history.replaceState(null, '', location.pathname + (s.q || location.search)); } catch(e){}
+    if (p.get('error')) return { err:p.get('error') };
+    if (!s.raw || !p.get('id_token') || p.get('state') !== s.st) return { err:'state' };
+    var tok = p.get('id_token'), gp = {};
+    try { var b = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; var j = JSON.parse(decodeURIComponent(escape(atob(b)))); gp = { givenName:j.given_name, name:j.name }; } catch(e){}
+    return { tok:tok, raw:s.raw, gp:gp };
+  }
+  /* jeton Google/Apple -> session Supabase -> profil (commun app + navigateur) */
+  async function finishLogin(provider, tok, raw, gp){
+    var out = await sb.auth.signInWithIdToken({ provider:provider, token:tok, nonce:raw });
+    if (out.error) throw out.error;
+    user = out.data.user;
+    await loadProfile();
+    if (prof){ applyProfile(); toast('Content de te revoir, ' + prof.pseudo + ' !'); authDone(); cloudSync(true); }
+    else openCreate(gp || {});
+  }
+
 
   /* ---------- Sauvegarde en ligne (table saves) + amis (table friends) ---------- */
   var SYNC_KEY = 'joute-sync', MOD_KEY = 'joute-mod', pushT = null, lastPush = 0, applying = false;
@@ -19634,8 +19667,14 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
   async function login(provider){
     provider = provider === 'apple' ? 'apple' : 'google';
     if (busy) return;
-    if (!native){ toast('La connexion se fait dans l’app Quizora (Android / iPhone).'); return; }
     if (!GOOGLE_WEB_CLIENT_ID){ toast('Connexion Google pas encore configurée.'); return; }
+    if (!native){
+      if (provider !== 'google') return;
+      if (!client()){ toast('Pas de connexion au serveur.'); return; }
+      busy = true; render();
+      try { await webLogin(); } catch(e){ busy = false; render(); toast('Connexion impossible : ' + String((e && e.message) || e).slice(0, 90)); }
+      return;
+    }
     var plug = SL();
     if (!plug){ toast('Module Google manquant dans cette version de l’app.'); return; }
     if (!client()){ toast('Pas de connexion au serveur.'); return; }
@@ -19646,12 +19685,7 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
       var res = await plug.login(provider === 'apple' ? { provider:'apple', options:{ scopes:['email', 'name'], nonce:hashed } } : { provider:'google', options:{ nonce:hashed } });
       var r = (res && res.result) || res || {}, tok = r.idToken || (r.accessToken && r.accessToken.idToken);
       if (!tok) throw new Error('Pas de jeton ' + (provider === 'apple' ? 'Apple' : 'Google'));
-      var out = await sb.auth.signInWithIdToken({ provider:provider, token:tok, nonce:raw });
-      if (out.error) throw out.error;
-      user = out.data.user;
-      await loadProfile();
-      if (prof){ applyProfile(); toast('Content de te revoir, ' + prof.pseudo + ' !'); authDone(); cloudSync(true); }
-      else openCreate(r.profile || {});
+      await finishLogin(provider, tok, raw, r.profile || {});
     } catch(e){
       var m = String((e && (e.message || e.code)) || e);
       if (/cancel/i.test(m)) {}
@@ -19745,7 +19779,7 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
     } else {
       box.innerHTML = '<button type="button" class="btn ac-google"' + (busy ? ' disabled' : '') + '>' + GLOGO + '<span>' + (busy ? 'Connexion…' : 'Continuer avec Google') + '</span></button>' +
         (isIOS() ? '<button type="button" class="btn ac-apple"' + (busy ? ' disabled' : '') + '>' + ALOGO + '<span>Continuer avec Apple</span></button>' : '') +
-        '<p class="ac-hint">' + (native ? 'Connecte-toi : ta progression, ton profil et tes amis sont sauvegardés en ligne et retrouvés à chaque ouverture.' : 'Connexion disponible dans l’app Quizora (Android / iPhone).') + '</p>';
+        '<p class="ac-hint">' + (native ? 'Connecte-toi : ta progression, ton profil et tes amis sont sauvegardés en ligne et retrouvés à chaque ouverture.' : 'Connecte-toi : ta progression, ton profil et tes amis sont sauvegardés en ligne et retrouvés sur tous tes appareils (site et app).') + '</p>';
       box.querySelector('.ac-google').onclick = function(){ login('google'); };
       var ap = box.querySelector('.ac-apple'); if (ap) ap.onclick = function(){ login('apple'); };
     }
@@ -19753,7 +19787,19 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
 
   async function boot(){
     render();
-    if (!native || !client()) return;
+    if (!client()) return;
+    var ret = native ? null : webReturn();
+    if (ret){
+      authDone();
+      if (ret.err){ if (ret.err !== 'access_denied') toast('Connexion Google impossible (' + String(ret.err).slice(0, 40) + ').'); }
+      else {
+        busy = true; render();
+        try { await finishLogin('google', ret.tok, ret.raw, ret.gp); }
+        catch(e){ toast('Connexion impossible : ' + String((e && (e.message || e.code)) || e).slice(0, 90)); }
+        busy = false; render();
+        return;
+      }
+    }
     try {
       var s = await sb.auth.getSession();
       user = s.data && s.data.session ? s.data.session.user : null;
@@ -19772,7 +19818,7 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
     if ($('ix')) { setTimeout(onboard, 300); return; }
     var o = document.createElement('div'); o.id = 'onb';
     o.innerHTML = '<div class="onb-in"><div class="onb-logo">J<span class="onb-o"><svg viewBox="0 0 36 36"><g><path d="M18 18L18.8 2.0A16 16 0 0 1 31.4 9.3Z" fill="#3BA7E0"/><path d="M18 18L32.3 10.7A16 16 0 0 1 32.3 25.3Z" fill="#E0589F"/><path d="M18 18L31.4 26.7A16 16 0 0 1 18.8 34Z" fill="#F5A800"/><path d="M18 18L17.2 34A16 16 0 0 1 4.6 26.7Z" fill="#9A6B3F"/><path d="M18 18L3.7 25.3A16 16 0 0 1 3.7 10.7Z" fill="#2FB26B"/><path d="M18 18L4.6 9.3A16 16 0 0 1 17.2 2Z" fill="#FF7A1A"/></g><circle cx="18" cy="18" r="4.2" fill="#111"/><circle cx="18" cy="18" r="2.6" fill="#fff"/></svg></span>UTE</div>' +
-      '<p class="onb-t">Bienvenue !</p><p class="onb-p">Connecte-toi : ta progression, ton profil et tes amis seront sauvegardés et retrouvés sur tous tes téléphones.</p>' +
+      '<p class="onb-t">Bienvenue !</p><p class="onb-p">Connecte-toi : ta progression, ton profil et tes amis seront sauvegardés et retrouvés sur tous tes ' + (native ? 'téléphones' : 'appareils') + '.</p>' +
       '<div class="acct onb-acct"><button type="button" class="btn ac-google">' + GLOGO + '<span>Continuer avec Google</span></button>' + (isIOS() ? '<button type="button" class="btn ac-apple">' + ALOGO + '<span>Continuer avec Apple</span></button>' : '') + '</div>' +
       '<button type="button" class="onb-skip">Plus tard</button></div>';
     try { var lg = o.querySelector('.onb-logo'), br = document.querySelector('header .brand'); if (lg && br){ var cl = br.cloneNode(true); Array.prototype.forEach.call(cl.querySelectorAll('[id]'), function(e){ e.removeAttribute('id'); }); Array.prototype.forEach.call(cl.querySelectorAll('button'), function(e){ e.disabled = true; e.tabIndex = -1; }); cl.classList.add('onb-brand'); lg.replaceWith(cl); } } catch(e){}
@@ -19783,6 +19829,8 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
     o.querySelector('.onb-skip').onclick = function(){ authDone(); };
   }
   window.joAccount = { sync:cloudSync, push:push, onboard:onboard, login:login, logout:logout, render:render, user:function(){ return user; }, profile:function(){ return prof; } };
+  /* retour arrière depuis la page Google (cache du navigateur) : on réactive le bouton */
+  addEventListener('pageshow', function(e){ if (e.persisted && busy && !user){ busy = false; render(); var ob = $('onb') && $('onb').querySelector('.ac-google'); if (ob){ ob.disabled = false; ob.querySelector('span').textContent = 'Continuer avec Google'; } } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script><style id="onbBrandCss">html.ios-noG .acct .ac-google{display:none!important}html.ios-noG .acct .ac-apple{margin-top:0}#onb .onb-brand{display:flex;justify-content:center;margin:0 0 34px;transform:scale(1.55);transform-origin:center;pointer-events:none}#onb .onb-brand .pie{pointer-events:none}.acct .ac-apple{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:10px;background:#000!important;color:#fff!important;border:1px solid #000!important;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif!important;font-weight:600!important;font-size:17px!important;text-transform:none!important;letter-spacing:0!important}</style>
