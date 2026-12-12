@@ -20205,6 +20205,9 @@ html body.a3.a3 #duel#duel.a3imgq .a3hero .grid{display:none!important}
 html body.a3.a3 #duel#duel:not(.a3imgq) #qText{font-size:clamp(34px,3.9vh,46px)!important}
 }
 </style>
+<style id="ipadDuelHide">/* v621 : iPad — l'écran de partie (minuteur « 15 sec. restantes ») reste caché hors partie, sinon il apparaissait sous le profil et les réglages */
+html body #duel#duel[hidden],html body.a3.a3 #duel#duel[hidden]{display:none!important}
+</style>
 <style id="tabV565">/* v565 : iPad — colonne plus large, sans zoom */
 @media (min-width:700px) and (min-height:700px){ html body .app{max-width:min(92vw,600px)!important} }
 </style>
