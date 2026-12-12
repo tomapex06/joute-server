@@ -8,72 +8,90 @@
 <title>Quizora · Back-office</title>
 <link rel="icon" href="../quizora-512.png">
 <link rel="apple-touch-icon" href="../quizora-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d0d10;--card:#17171d;--card2:#1d1d24;--line:#2a2a35;--ink:#f4f4f7;--mut:#9a9aa8;--blue:#3BA7E0;--pink:#E0589F;--gold:#F5A800;--green:#2FB26B;--orange:#FF4F00;--bad:#ff6b6b}
-*{box-sizing:border-box}
+:root{--bg:#0a0a10;--card:#13131b;--card2:#1b1b25;--line:#262633;--ink:#f2f2f6;--mut:#a5a5b4;--blue:#3BA7E0;--pink:#E0589F;--gold:#F5A800;--green:#2FB26B;--orange:#FF4F00;--bad:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(120% 60% at 50% 0%,#2a2a35 0,#0d0d10 62%) fixed}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
-.grad{background:linear-gradient(90deg,var(--blue),var(--pink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:0;line-height:1.1}
-h2{font-size:15px;font-weight:800;margin:0 0 10px;letter-spacing:.02em;text-transform:uppercase;color:var(--mut)}
-header{padding:18px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header img{width:44px;height:44px;border-radius:12px}
-header .sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:99px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg);overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.an{font-family:Anton,Impact,sans-serif;font-weight:400}
+.grad{background:linear-gradient(90deg,var(--blue),var(--pink) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top{background:radial-gradient(90% 120% at 80% 0%,#2b1a3a 0,var(--bg) 60%);padding:18px 0 26px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar img{width:44px;height:44px;border-radius:12px}
+.bar>b{font-weight:800;letter-spacing:.02em;margin-right:auto}
+.btn{border:1px solid #33334a;background:var(--card2);color:var(--ink);border-radius:99px;min-height:40px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn.k{border:0;background:linear-gradient(90deg,var(--orange),var(--pink));color:#fff}
 .btn:disabled{opacity:.5}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 18px}
-.tile{background:radial-gradient(120% 90% at 0% 0%,#2a2a35 0,#141419 70%);border:1px solid var(--line);border-radius:18px;padding:14px}
-.tile b{display:block;font-size:30px;font-weight:900;line-height:1.05}
-.tile span{font-size:12px;color:var(--mut);font-weight:600}
-.tile small{display:block;font-size:12px;color:var(--green);font-weight:700;margin-top:2px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px}
-.two{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
-@media(max-width:760px){.two{grid-template-columns:1fr}.pl{grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:start}.av{width:44px;height:44px;font-size:18px}}
-.chart{display:flex;align-items:flex-end;gap:3px;height:130px;padding-top:16px}
-.chart div{flex:1;background:linear-gradient(180deg,var(--pink),var(--blue));border-radius:4px 4px 0 0;min-height:2px;position:relative}
-.chart div.z{background:var(--line)}
-.chart div i{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--ink);font-weight:700}
-.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
-.split{margin:6px 0 14px}
-.split .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0}
-.split .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}
-.split .lg b{color:var(--ink)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px}
+.big{font-size:clamp(96px,20vw,190px);line-height:.9}
+.hero h1{font-size:clamp(24px,4vw,36px);line-height:1.1;margin:8px 0 0;font-weight:800}
+.hero p{color:var(--mut);margin:6px 0 0}
+.ring{width:min(240px,62vw);aspect-ratio:1;border-radius:50%;margin:0 auto;display:grid;place-items:center;position:relative;background:var(--line)}
+.ring::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--bg)}
+.ring div{position:relative;z-index:1;text-align:center}
+.ring b{font-size:58px;line-height:1;display:block}
+.ring span{color:var(--mut);font-size:14px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:22px 0}
+.kp div{padding:16px 10px 16px 0}
+.kp div+div{padding-left:14px;border-left:1px solid var(--line)}
+.kp b{font-size:38px;line-height:1;display:block}
+.kp span{color:var(--mut);font-size:14px}
+h2{font-size:20px;margin:28px 0 12px;font-weight:800}
+.chart{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:18px}
+.chart i{flex:1;border-radius:4px;min-height:3px;background:var(--line);position:relative}
+.chart i.on{background:linear-gradient(0deg,var(--pink),var(--gold))}
+.chart i em{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;color:var(--ink)}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:#77778a;margin-top:6px}
+.splits{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.sp{background:var(--card);border-radius:18px;padding:14px 16px}
+.sp h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.sb2{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:8px;font-size:14px;color:var(--mut)}
+.lg b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.tools input{flex:1;min-width:180px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit}
-.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:99px;padding:7px 12px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.tools input{flex:1;min-width:200px;background:var(--card);border:1px solid #33334a;color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px}
+.chip{border:1px solid #33334a;background:none;color:var(--mut);border-radius:99px;min-height:40px;padding:6px 14px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .chip.on{background:var(--ink);color:#111;border-color:var(--ink)}
-.pl{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
-.pl:first-child{border-top:0}
-.av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#fff;overflow:hidden;position:relative}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cd{border-radius:22px;padding:2px;background:linear-gradient(140deg,var(--c1),var(--c2))}
+.cd>div{background:var(--card);border-radius:20px;padding:16px;height:100%}
+.ch1{display:flex;gap:12px;align-items:center}
+.av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:400 28px Anton,Impact,sans-serif;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none;overflow:hidden;position:relative}
 .av img{width:100%;height:100%;object-fit:cover}
-.av.on::after{content:"";position:absolute;right:2px;bottom:2px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--card)}
-.pl>div{min-width:0}.nm{font-weight:800;font-size:16px;overflow-wrap:anywhere}.sub{overflow-wrap:anywhere}
-.sub{color:var(--mut);font-size:13px}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.tag{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--card2);border:1px solid var(--line);color:var(--ink)}
-.tag.g{border-color:#4285F4;color:#8fb4ff}
-.tag.a{border-color:#bbb;color:#ddd}
-.tag.n{border-color:var(--green);color:#7fe0a8}
-.rt{text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
-.rt b{color:var(--ink);font-size:14px}
-.empty{text-align:center;color:var(--mut);padding:30px 0}
-.note{color:var(--mut);font-size:12px;margin:8px 0 40px;text-align:center}
-#gate{max-width:380px;margin:16vh auto;padding:0 16px;text-align:center}
+.on .av::after,.av.on::after{content:""}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:middle;box-shadow:0 0 0 3px rgba(47,178,107,.25)}
+.nm{font-weight:800;font-size:18px;line-height:1.15;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);margin-top:14px;text-align:center;background:var(--card2);border-radius:14px;padding:10px 4px}
+.st b{font-size:24px;display:block;line-height:1.15}
+.st b.th{font:800 14px/1.75 Inter,sans-serif;overflow-wrap:break-word}
+.st span{font-size:13px;color:var(--mut)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tg{border:1px solid #33334a;border-radius:99px;padding:1px 9px;color:#e6e6ee;font-size:13px;font-weight:600}
+.tg.g{border-color:#4285F4;color:#9cbcff}
+.tg.n{border-color:var(--green);color:#7fe0a8}
+.ft{margin-top:10px;font-size:13px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:30px 0;grid-column:1/-1}
+.note{color:#77778a;font-size:13px;margin:26px 0 40px;text-align:center}
+#gate{max-width:380px;margin:14vh auto;padding:0 16px;text-align:center}
 #gate img{width:84px;height:84px;border-radius:22px;margin-bottom:14px}
-#gate input{width:100%;margin:16px 0 10px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;text-align:center}
+#gate h1{font-size:30px;margin:0;font-weight:800}
+#gate input{width:100%;margin:16px 0 10px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:16px;text-align:center}
 #gate .btn.k{font-size:16px;padding:14px 26px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
-@media(max-width:760px){.rt{grid-column:2;text-align:left;white-space:normal;line-height:1.6}.rt br{display:none}.rt .s{margin:0 4px;opacity:.6}.rt .s::before{content:'·'}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.kp div:nth-child(3){border-left:0;padding-left:0}.kp div:nth-child(n+3){border-top:1px solid var(--line)}.bar .btn{padding:6px 11px;font-size:13px}}
 </style>
 </head>
 <body>
 <div id="gate" hidden>
   <img src="../quizora-512.png" alt="">
-  <h1 class="grad">Back-office Quizora</h1>
+  <h1>Back-office <span class="grad">Quizora</span></h1>
   <div id="bioBox" hidden>
     <p style="color:var(--mut)">Déverrouille avec ton empreinte ou Face ID.</p>
     <button class="btn k" id="bioGo">👆 Déverrouiller</button>
@@ -87,36 +105,36 @@ header .sp{flex:1}
   <p id="gerr" style="color:var(--bad)"></p>
 </div>
 <div id="app" hidden>
-<div class="wrap">
-  <header>
-    <img src="../quizora-512.png" alt="">
-    <div><h1 class="grad">Back-office Quizora</h1><div class="sub" id="upd"></div></div>
-    <span class="sp"></span>
+<div class="top"><div class="wrap">
+  <div class="bar">
+    <img src="../quizora-512.png" alt="Quizora"><b>BACK-OFFICE</b>
     <button class="btn" id="ref">↻ Actualiser</button>
     <a class="btn" href="/admin/">Questions</a>
     <button class="btn" id="bioSet" hidden>Activer l'empreinte</button>
     <button class="btn" id="out">Déconnexion</button>
-  </header>
-  <div class="tiles" id="tiles"></div>
-  <div class="two">
-    <div class="panel"><h2>Inscriptions · 30 derniers jours</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
-    <div class="panel" id="splits"></div>
   </div>
-  <div class="panel">
-    <h2>Joueurs inscrits</h2>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Chercher un pseudo, une ville, un e-mail…">
-    </div>
-    <div class="tools" id="flt">
-      <button class="chip on" data-f="all">Tous</button>
-      <button class="chip" data-f="new">Nouveaux (7 j)</button>
-      <button class="chip" data-f="act">Actifs (7 j)</button>
-      <button class="chip" data-f="google">Google</button>
-      <button class="chip" data-f="apple">Apple</button>
-      <button class="chip" data-f="web">Site joute.co/q</button>
-    </div>
-    <div id="list"></div>
+  <div class="hero">
+    <div><div class="big an grad" id="hN">0</div><h1 id="hT">joueurs Quizora</h1><p id="upd"></p></div>
+    <div class="ring" id="ring"><div><b class="an" id="rN">0</b><span>actifs cette semaine</span></div></div>
   </div>
+</div></div>
+<div class="wrap">
+  <div class="kp" id="kp"></div>
+  <h2>Inscriptions, 30 derniers jours</h2>
+  <div class="chart" id="chart"></div><div class="ax" id="axis"></div>
+  <h2>D'où viennent les joueurs</h2>
+  <div class="splits" id="splits"></div>
+  <h2>Les joueurs</h2>
+  <div class="tools"><input id="q" type="search" placeholder="Chercher un pseudo, une ville, un e-mail…"></div>
+  <div class="tools" id="flt">
+    <button class="chip on" data-f="all">Tous</button>
+    <button class="chip" data-f="new">Nouveaux (7 j)</button>
+    <button class="chip" data-f="act">Actifs (7 j)</button>
+    <button class="chip" data-f="google">Google</button>
+    <button class="chip" data-f="apple">Apple</button>
+    <button class="chip" data-f="web">Site joute.co/q</button>
+  </div>
+  <div class="cards" id="list"></div>
   <p class="note">Seuls les comptes qui jouent à Quizora (site joute.co/q ou appli Quizora) apparaissent ici : les joueurs de l’ancienne appli Joute sont masqués, sans être supprimés. Les données ne sont visibles qu'avec ta clé.</p>
 </div>
 </div>
@@ -143,38 +161,34 @@ function devOf(r){
   return {dev:dev,app:app,quizora:/quizora/i.test(v)};
 }
 function tn(k){return TH[k]||k}
+var COL=['#3BA7E0','#E0589F','#F5A800','#2FB26B','#FF4F00'];
+function fmt(n){return Number(n).toLocaleString('fr-FR')}
 function render(){
-  var P=data.players||[],now=Date.now(),n7=0,n1=0,a1=0,a7=0,games=0,goo=0,app=0,web=0,appli=0,ios=0,and=0,pc=0,ages=[],cities={};
+  var P=data.players||[],now=Date.now(),n7=0,a7=0,games=0,goo=0,app=0,web=0,appli=0,ios=0,and=0,pc=0,ages=[],cities={};
   P.forEach(function(r){
     var c=r.created?now-new Date(r.created):1e15,s=r.seen?now-new Date(r.seen):1e15;
-    if(c<DAY)n1++;if(c<7*DAY)n7++;if(s<DAY)a1++;if(s<7*DAY)a7++;games+=r.played||0;
+    if(c<7*DAY)n7++;if(s<7*DAY)a7++;games+=r.played||0;
     var pv=r.prov||[];if(pv.indexOf('google')>=0)goo++;if(pv.indexOf('apple')>=0)app++;
     var o=devOf(r);r._o=o;if(o.app==='Site')web++;else if(o.app==='Appli')appli++;
     if(/iPhone|iPad/.test(o.dev))ios++;else if(o.dev==='Android')and++;else if(o.dev!=='?')pc++;
     if(r.age)ages.push(r.age);if(r.city){var k=r.city.trim();cities[k]=(cities[k]||0)+1}
   });
   var avg=ages.length?Math.round(ages.reduce(function(a,b){return a+b},0)/ages.length):null;
-  $('tiles').innerHTML=[
-    [P.length,'joueurs inscrits',n7?'+'+n7+' cette semaine':''],
-    [n1,'nouveaux aujourd’hui',''],
-    [a1,'actifs 24 h',''],
-    [a7,'actifs 7 jours',''],
-    [games,'parties jouées',''],
-    [data.invites||0,'défis envoyés',(data.friendships||0)+' liens d’amitié'],
-    [avg?avg+' ans':'—','âge moyen',ages.length?ages.length+' ont donné leur âge':'']
-  ].map(function(t){return '<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span>'+(t[2]?'<small>'+esc(t[2])+'</small>':'')+'</div>'}).join('');
-  // graphique 30 jours
+  $('hN').textContent=P.length;$('hT').textContent=P.length>1?'joueurs Quizora':'joueur Quizora';
+  $('rN').textContent=a7;var pct=P.length?Math.round(100*a7/P.length):0;
+  $('ring').style.background='conic-gradient(#3BA7E0 0,#E0589F '+(pct/2)+'%,#F5A800 '+pct+'%,#262633 '+pct+'%)';
+  $('upd').textContent=(n7?'+'+n7+' cette semaine · ':'')+'mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  $('kp').innerHTML=[[fmt(n7),'nouveaux cette semaine'],[fmt(games),'parties jouées'],[fmt(data.invites||0),'défis envoyés'],[avg?avg+' ans':'—','âge moyen']].map(function(k){return '<div><b class="an">'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join('');
   var days=[],t0=new Date();t0.setHours(0,0,0,0);
   for(var i=29;i>=0;i--)days.push({d:new Date(t0.getTime()-i*DAY),n:0});
   P.forEach(function(r){if(!r.created)return;var d=new Date(r.created);d.setHours(0,0,0,0);var idx=29-Math.round((t0-d)/DAY);if(idx>=0&&idx<30)days[idx].n++});
   var mx=Math.max.apply(null,days.map(function(x){return x.n}).concat([1]));
-  $('chart').innerHTML=days.map(function(x){return '<div class="'+(x.n?'':'z')+'" style="height:'+(x.n?Math.max(6,100*x.n/mx):2)+'%" title="'+x.d.toLocaleDateString('fr-FR')+' : '+x.n+'">'+(x.n?'<i>'+x.n+'</i>':'')+'</div>'}).join('');
+  $('chart').innerHTML=days.map(function(x){return '<i class="'+(x.n?'on':'')+'" style="height:'+(x.n?Math.max(8,100*x.n/mx):3)+'%" title="'+x.d.toLocaleDateString('fr-FR')+' : '+x.n+'">'+(x.n?'<em>'+x.n+'</em>':'')+'</i>'}).join('');
   $('axis').innerHTML='<span>'+days[0].d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span><span>aujourd’hui</span>';
-  function split(title,parts){var tot=parts.reduce(function(a,p){return a+p[1]},0)||1;return '<div class="split"><h2>'+title+'</h2><div class="bar">'+parts.map(function(p){return p[1]?'<span style="width:'+(100*p[1]/tot)+'%;background:'+p[2]+'"></span>':''}).join('')+'</div><div class="lg">'+parts.map(function(p){return '<span><i class="dot" style="background:'+p[2]+'"></i>'+p[0]+' <b>'+p[1]+'</b></span>'}).join('')+'</div></div>'}
-  var top=Object.keys(cities).sort(function(a,b){return cities[b]-cities[a]}).slice(0,5);
-  $('splits').innerHTML=split('Connexion',[['Google',goo,'#4285F4'],['Apple',app,'#cfcfd6']])+split('Appareil',[['iPhone/iPad',ios,'#3BA7E0'],['Android',and,'#2FB26B'],['Ordinateur',pc,'#F5A800']])+split('Où ils jouent',[['Site',web,'#E0589F'],['Appli',appli,'#FF4F00']])+(top.length?'<h2>Villes</h2><div class="lg sub">'+top.map(function(c){return esc(c)+' <b style="color:var(--ink)">'+cities[c]+'</b>'}).join(' · ')+'</div>':'');
+  function split(title,parts){return '<div class="sp"><h3>'+title+'</h3><div class="sb2">'+parts.map(function(p){return p[1]?'<span style="flex:'+p[1]+';background:'+p[2]+'"></span>':''}).join('')+'</div><div class="lg">'+parts.map(function(p){return '<span><i class="dot" style="background:'+p[2]+'"></i>'+p[0]+' <b>'+p[1]+'</b></span>'}).join('')+'</div></div>'}
+  var top=Object.keys(cities).sort(function(a,b){return cities[b]-cities[a]}).slice(0,6);
+  $('splits').innerHTML=split('Connexion',[['Google',goo,'#4285F4'],['Apple',app,'#cfcfd6']])+split('Appareil',[['iPhone/iPad',ios,'#3BA7E0'],['Android',and,'#2FB26B'],['Ordinateur',pc,'#F5A800']])+split('Où ils jouent',[['Site',web,'#E0589F'],['Appli',appli,'#FF4F00']])+(top.length?'<div class="sp"><h3>Villes</h3><div class="lg">'+top.map(function(c){return '<span>'+esc(c)+' <b>'+cities[c]+'</b></span>'}).join('')+'</div></div>':'');
   list();
-  $('upd').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
 function list(){
   var now=Date.now(),q=srch.toLowerCase();
@@ -187,18 +201,18 @@ function list(){
     return true});
   if(!rows.length){$('list').innerHTML='<div class="empty">Aucun joueur</div>';return}
   $('list').innerHTML=rows.map(function(r){
-    var o=r._o,nm=r.pseudo||'Sans pseudo',on=r.seen&&now-new Date(r.seen)<5*60000,isNew=r.created&&now-new Date(r.created)<7*DAY;
+    var o=r._o,nm=r.pseudo||'Sans pseudo',h=hue(nm),c1=COL[h%5],c2=COL[(h+2)%5],on=r.seen&&now-new Date(r.seen)<5*60000,isNew=r.created&&now-new Date(r.created)<7*DAY;
     var av=r.photo&&/^data:image\/|^https:\/\//.test(r.photo)?'<img src="'+esc(r.photo)+'" alt="">':esc(nm.charAt(0).toUpperCase());
     var info=[r.city,r.age?r.age+' ans':'',r.country].filter(Boolean).map(esc).join(' · ');
-    var w=r.played?Math.round(100*r.wins/r.played):0;
-    var tags=(r.prov||[]).map(function(p){return p==='google'?'<span class="tag g">Google</span>':p==='apple'?'<span class="tag a"> Apple</span>':'<span class="tag">'+esc(p)+'</span>'}).join('')
-      +(o.dev!=='?'?'<span class="tag">'+esc(o.dev)+(o.app?' · '+o.app:'')+'</span>':'')
-      +(isNew?'<span class="tag n">Nouveau</span>':'')
-      +(r.best?'<span class="tag">⭐ '+esc(tn(r.best))+'</span>':'');
-    return '<div class="pl"><div class="av'+(on?' on':'')+'" style="background:hsl('+hue(nm)+',55%,42%)">'+av+'</div>'
-      +'<div><div class="nm">'+esc(nm)+(r.emo?' '+esc(r.emo):'')+'</div><div class="sub">'+(info||'<i>ville et âge non renseignés</i>')+'</div>'
-      +(r.email?'<div class="sub" style="font-size:12px">'+esc(r.email)+'</div>':'')+'<div class="tags">'+tags+'</div></div>'
-      +'<div class="rt">'+[['<b>'+(r.played||0)+'</b> parties'],r.played?[w+' % victoires']:[],['niv. '+(r.lv||0)],['inscrit '+fdate(r.created)],['vu '+ago(r.seen)]].filter(function(x){return x.length}).map(function(x,k){return (k?'<br> <span class="s"></span> ':'')+'<span style="white-space:nowrap">'+x[0]+'</span>'}).join('')+'</div></div>';
+    var w=r.played?Math.round(100*r.wins/r.played)+' %':'—';
+    var tags=(r.prov||[]).map(function(p){return p==='google'?'<span class="tg g">Google</span>':p==='apple'?'<span class="tg">Apple</span>':'<span class="tg">'+esc(p)+'</span>'}).join('')
+      +(o.dev!=='?'?'<span class="tg">'+esc(o.dev)+(o.app?' · '+o.app:'')+'</span>':'')
+      +'<span class="tg">niv. '+(r.lv||0)+'</span>'
+      +(isNew?'<span class="tg n">Nouveau</span>':'');
+    return '<div class="cd" style="--c1:'+c1+';--c2:'+c2+'"><div><div class="ch1"><div class="av">'+av+'</div><div><div class="nm">'+esc(nm)+(r.emo?' '+esc(r.emo):'')+(on?'<span class="live" title="en ligne"></span>':'')+'</div><div class="sub">'+(info||'<i>ville et âge non renseignés</i>')+'</div></div></div>'
+      +'<div class="st"><div><b class="an">'+fmt(r.played||0)+'</b><span>parties</span></div><div><b class="an">'+w+'</b><span>victoires</span></div><div><b class="th">'+(r.best?esc(tn(r.best)):'—')+'</b><span>thème</span></div></div>'
+      +'<div class="tags">'+tags+'</div>'
+      +'<div class="ft">'+(r.email?esc(r.email)+'<br>':'')+'inscrit le '+fdate(r.created)+' · vu '+ago(r.seen)+'</div></div></div>';
   }).join('');
 }
 function refresh(){return rpc('quizora_admin_overview').then(function(d){data=d;render()})}
