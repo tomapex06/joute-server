@@ -19761,16 +19761,16 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
     var cur = window.joAcct ? window.joAcct.get() : {}, C = window.joCart || [];
     var edit = mode === 'edit', prev = mode === 'preview';
     var sug = String((edit && prof && prof.pseudo) || cur.nick || gp.givenName || (gp.name || '').split(' ')[0] || '').replace(/[^A-Za-z0-9_À-ÿ .-]/g, '').slice(0, 20);
-    var emo = cur.emo || (edit ? '' : QB_EMO[0]);
+    var emo = ''; /* v645 : plus de choix d'emoji (Tom) */
     var touched = false;
     if (anAv < 0) { var si = -1; try { si = parseInt(localStorage.getItem('joute-cart-i'), 10); } catch(e){} anAv = si >= 0 && si < C.length ? si : Math.floor(Math.random() * Math.max(1, C.length)); }
     var avSrc = (edit && cur.photo) ? cur.photo : (C[anAv] ? C[anAv][0] : '');
     var w = document.createElement('div'); w.id = 'acctNew'; w.className = 'qbp';
-    w.innerHTML = '<form class="qbp-in" novalidate><div class="qbp-top"><div class="an-avp">' + (avSrc ? '<img src="' + avSrc + '" alt="">' : '') + '</div><div><div class="qbp-t">' + (edit ? 'Ton profil' : 'Qui es-tu ?') + '</div><p class="qbp-p">Les autres joueurs verront ton pseudo, ton emoji et ton personnage.</p></div></div>' +
+    w.innerHTML = '<form class="qbp-in" novalidate><div class="qbp-top"><div class="an-avp">' + (avSrc ? '<img src="' + avSrc + '" alt="">' : '') + '</div><div><div class="qbp-t">' + (edit ? 'Ton profil' : 'Qui es-tu ?') + '</div><p class="qbp-p">Les autres joueurs verront ton pseudo et ton personnage.</p></div></div>' +
       '<div class="qbp-f"><label for="anIn">Pseudo</label><input id="anIn" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" value="' + esc(sug) + '"></div>' +
       '<div class="qbp-two"><div class="qbp-f"><label for="qbCi">Ville</label><input id="qbCi" maxlength="24" autocomplete="address-level2" placeholder="Ta ville" value="' + esc(cur.city || '') + '"></div>' +
       '<div class="qbp-f"><label for="qbAg">Âge</label><input id="qbAg" type="number" inputmode="numeric" min="5" max="120" placeholder="—" value="' + (cur.age || '') + '"></div></div>' +
-      '<div class="qbp-l">Ton emoji</div><div class="qbp-emo" role="radiogroup" aria-label="Ton emoji">' + QB_EMO.map(function(e){ return '<button type="button" role="radio" aria-checked="' + (e === emo) + '"' + (e === emo ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>' +
+      '<div class="qbp-l" hidden>Ton emoji</div><div class="qbp-emo" hidden role="radiogroup" aria-label="Ton emoji">' + QB_EMO.map(function(e){ return '<button type="button" role="radio" aria-checked="' + (e === emo) + '"' + (e === emo ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>' +
       (C.length ? '<div class="qbp-l">Ton personnage</div><div class="an-avg" role="radiogroup" aria-label="Ton personnage">' + C.map(function(a, i){ var on = !edit && i === anAv; return '<button type="button" role="radio" data-i="' + i + '" aria-checked="' + on + '" aria-label="' + esc(a[1]) + '"' + (on ? ' class="on"' : '') + '><img src="' + a[0] + '" alt=""></button>'; }).join('') + '</div>' : '') +
       '<p class="an-e" hidden></p><button type="submit" class="qbp-go">' + (edit ? 'Enregistrer' : 'Entrer dans l’arène') + '</button><button type="button" class="qbp-x">' + (edit || prev ? 'Fermer' : 'Annuler') + '</button></form>';
     document.body.appendChild(w); anAvWire(w);
@@ -19933,6 +19933,7 @@ html body #onb.qb .ac-apple{border-radius:999px!important;min-height:56px!import
 .qbp-two{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
 .qbp-l{font:700 11px 'Inter Tight',sans-serif;color:#999;text-transform:uppercase;letter-spacing:.12em;margin:10px 0 8px}
 .qbp-emo{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.qbp-emo[hidden],.qbp-l[hidden]{display:none!important}
 .qbp-emo button{aspect-ratio:1;border-radius:12px;border:2px solid transparent;background:#1d1d24;font-size:22px;line-height:1;padding:0;cursor:pointer;transition:transform .15s,border-color .15s;color:#fff}
 .qbp-emo button.on{border-color:#fff;background:#33333d;transform:scale(1.08)}
 #acctNew.qbp .an-avg{grid-template-columns:repeat(6,1fr);gap:8px}
