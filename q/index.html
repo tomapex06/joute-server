@@ -742,6 +742,10 @@ html body.a3 #settings .frq-k b{font:900 26px 'Inter Tight',sans-serif!important
 html body.a3 .a3prof img,html body.a3 .a3cart img,html body.a3 #settings #sAv img,html body.a3 > .a3ld img,html body.a3 .meBtn img,html body.a3 #sAv,html body.a3 .meBtn{filter:none!important;-webkit-filter:none!important}
 
 .a3prof .pf-av img{image-rendering:auto}
+/* v640 : carte perso du profil — visage entier (menton visible), bandeau sous l'image, cadre à la couleur du perso */
+.a3prof .pf-av{height:auto;display:flex;flex-direction:column;align-self:flex-start;transition:background .3s}
+.a3prof .pf-av img{height:auto;aspect-ratio:1;flex:none}
+.a3prof .pf-av span{position:static;margin:4px -4px -4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v24b : drapeau DANS le décor, tout au fond (sous le chiffre, la grille, le décompte) */
 html body.a3 #duel.a3imgq .a3hero{position:relative!important;flex:1 1 288px!important;height:auto!important}
 html body.a3 #duel .a3hero > .qimg{position:absolute!important;inset:72px 0 0 0!important;width:auto!important;height:auto!important;margin:0!important;z-index:0!important;border:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;pointer-events:none;box-shadow:none!important}
@@ -20830,6 +20834,17 @@ try { window.joShImpact = function(){}; } catch(e){}
   function $(i){ return document.getElementById(i); }
   function esc(t){ return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function txt(id){ var e = $(id); return e ? (e.textContent || '').trim() : ''; }
+  /* v640 : couleur de fond d'un perso (coins de l'image) — null si détouré ou fond non uni */
+  var BGC = {};
+  window.joBg = function(src, cb){
+    if (!src) return cb(null); if (src in BGC) return cb(BGC[src]);
+    var im = new Image(); im.onload = function(){ var r = null; try { var c = document.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 32, 32);
+      var pts = [[1,1],[30,1],[1,14],[30,14]], px = pts.map(function(p){ return x.getImageData(p[0], p[1], 1, 1).data; });
+      var ok = px.every(function(d){ return d[3] > 220 && Math.abs(d[0] - px[0][0]) + Math.abs(d[1] - px[0][1]) + Math.abs(d[2] - px[0][2]) < 60; });
+      if (ok){ var m = [0,1,2].map(function(k){ return Math.round(px.reduce(function(a, d){ return a + d[k]; }, 0) / px.length); }); if (!(m[0] > 215 && m[1] > 215 && m[2] > 210)) r = 'rgb(' + m.join(',') + ')'; }
+    } catch(e){} BGC[src] = r; cb(r); };
+    im.onerror = function(){ BGC[src] = null; cb(null); }; im.src = src;
+  };
   var SIG = {};
   function sig(src, cb){
     if (SIG[src]) return cb(SIG[src]);
@@ -20941,6 +20956,7 @@ try { window.joShImpact = function(){}; } catch(e){}
       '<div class="pf-sec"><h2 class="d">Thèmes forts</h2><span class="m">[record]</span></div>' + th;
     d.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return; var id = b.getAttribute('data-a') === 'back' ? 'profBack' : 'profEdit'; var t = $(id); if (t) t.click(); });
     pr.insertBefore(d, pr.firstChild); pr.classList.add('a3pOn');
+    var pfa = d.querySelector('.pf-av'); if (pfa && window.joBg) window.joBg(ph, function(c){ if (c) pfa.style.background = c; });
   }
   function buildSet(){
     var st = $('settings'); if (!st || st.hidden) return;
