@@ -7837,7 +7837,7 @@ var THEMES = [
     var ra = avRes(myAv()), bg = $('phBg');
     bg.style.backgroundImage = P.photo && PH_RE.test(P.photo) ? 'url(' + P.photo + ')' : 'none';
     bg.style.backgroundColor = ra ? ra.c : 'hsl(' + hueOf(nm) + ',55%,38%)';
-    $('phName').textContent = nm; $('phLv').textContent = lvl;
+    $('phName').textContent = nm + (P.emo ? ' ' + P.emo : ''); $('phLv').textContent = lvl;
     if (window.holoCardUpdate){ try {
       var hr = THEMES.filter(function(T){ return (P.best[T.id] | 0) > 0; }).sort(function(a, b){ return P.best[b.id] - P.best[a.id]; }), hrk = rankOf(lvl);
       var h1 = hr[0], h2 = hr[1], cl = function(t){ t = String(t || ''); return t.length > 22 ? t.slice(0, 21) + '…' : t; };
@@ -10334,7 +10334,10 @@ var THEMES = [
   $('sCountry').addEventListener('change', function(){ P.country = cleanTxt(this.value, 24); this.classList.remove('ph'); save(); lbUpdate(); });
   window.joToast = toast;
   window.joAcct = {
-    get:function(){ return { nick:P.nick || '', country:P.country || '' }; },
+    get:function(){ return { nick:P.nick || '', country:P.country || '', city:P.city || '', age:P.age || null, emo:P.emo || '', photo:P.photo || '', lv:Math.floor((P.xp | 0) / 200) + 1, played:P.played | 0, wins:P.wins | 0 }; },
+    setCity:function(c){ P.city = cleanTxt(c, 24); save(); try { $('sCity').value = P.city; } catch(e){} try { lbUpdate(); } catch(e){} },
+    setAge:function(a){ a = parseInt(a, 10); P.age = a >= 5 && a <= 120 ? a : null; save(); try { var sl = $('sStudy'); if (P.age && !Array.prototype.some.call(sl.options, function(o){ return o.value === P.age + ' ans'; })) sl.add(new Option(P.age + ' ans', P.age + ' ans')); sl.value = P.age ? P.age + ' ans' : ''; sl.classList.toggle('ph', !P.age); } catch(e){} },
+    setEmo:function(e){ P.emo = String(e || '').slice(0, 8); save(); },
     setNick:function(n){ var i = $('sNick'); if (!i || !n) return; i.value = n; i.dispatchEvent(new Event('input')); },
     setCountry:function(c){ var sl = $('sCountry'); if (!sl || !c) return; P.country = cleanTxt(c, 24); save(); try { sl.value = P.country; sl.classList.remove('ph'); } catch(e){} try { lbUpdate(); } catch(e){} }
   };
@@ -19722,58 +19725,78 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
     });
   }
   function anAvApply(){ if (anAv >= 0 && window.joSetCart) window.joSetCart(anAv); }
-  /* aperçu de la création de profil (sans compte, pour l'artefact) */
-  window.joCreatePreview = function(){
+  /* v602 : profil plein écran, look B (pseudo, ville, âge, emoji, personnage) */
+  var QB_EMO = ['😎','🦅','🐧','🦊','🔥','🧠','⚡','👑','🐺','🦁','🚀','🎯'];
+  function openForm(mode, gp){
     if ($('acctNew')) return;
-    var w = document.createElement('div'); w.id = 'acctNew';
-    w.innerHTML = '<div class="an-bg"></div><form class="an-sh"><div class="an-t">Crée ton compte</div><p class="an-p">Choisis ton avatar et le pseudo que les autres joueurs verront.</p>' + anAvHtml() +
-      '<input id="anIn" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" value=""><p class="an-e" hidden></p>' +
-      '<div class="an-r"><button type="button" class="btn an-x">Annuler</button><button type="submit" class="btn primary">Créer mon compte</button></div></form>';
+    gp = gp || {};
+    var cur = window.joAcct ? window.joAcct.get() : {}, C = window.joCart || [];
+    var edit = mode === 'edit', prev = mode === 'preview';
+    var sug = String((edit && prof && prof.pseudo) || cur.nick || gp.givenName || (gp.name || '').split(' ')[0] || '').replace(/[^A-Za-z0-9_À-ÿ .-]/g, '').slice(0, 20);
+    var emo = cur.emo || (edit ? '' : QB_EMO[0]);
+    var touched = false;
+    if (anAv < 0) { var si = -1; try { si = parseInt(localStorage.getItem('joute-cart-i'), 10); } catch(e){} anAv = si >= 0 && si < C.length ? si : Math.floor(Math.random() * Math.max(1, C.length)); }
+    var avSrc = (edit && cur.photo) ? cur.photo : (C[anAv] ? C[anAv][0] : '');
+    var w = document.createElement('div'); w.id = 'acctNew'; w.className = 'qbp';
+    w.innerHTML = '<form class="qbp-in" novalidate><div class="qbp-top"><div class="an-avp">' + (avSrc ? '<img src="' + avSrc + '" alt="">' : '') + '</div><div><div class="qbp-t">' + (edit ? 'Ton profil' : 'Qui es-tu ?') + '</div><p class="qbp-p">Les autres joueurs verront ton pseudo, ton emoji et ton personnage.</p></div></div>' +
+      '<div class="qbp-f"><label for="anIn">Pseudo</label><input id="anIn" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" value="' + esc(sug) + '"></div>' +
+      '<div class="qbp-two"><div class="qbp-f"><label for="qbCi">Ville</label><input id="qbCi" maxlength="24" autocomplete="address-level2" placeholder="Ta ville" value="' + esc(cur.city || '') + '"></div>' +
+      '<div class="qbp-f"><label for="qbAg">Âge</label><input id="qbAg" type="number" inputmode="numeric" min="5" max="120" placeholder="—" value="' + (cur.age || '') + '"></div></div>' +
+      '<div class="qbp-l">Ton emoji</div><div class="qbp-emo" role="radiogroup" aria-label="Ton emoji">' + QB_EMO.map(function(e){ return '<button type="button" role="radio" aria-checked="' + (e === emo) + '"' + (e === emo ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>' +
+      (C.length ? '<div class="qbp-l">Ton personnage</div><div class="an-avg" role="radiogroup" aria-label="Ton personnage">' + C.map(function(a, i){ var on = !edit && i === anAv; return '<button type="button" role="radio" data-i="' + i + '" aria-checked="' + on + '" aria-label="' + esc(a[1]) + '"' + (on ? ' class="on"' : '') + '><img src="' + a[0] + '" alt=""></button>'; }).join('') + '</div>' : '') +
+      '<p class="an-e" hidden></p><button type="submit" class="qbp-go">' + (edit ? 'Enregistrer' : 'Entrer dans l’arène') + '</button><button type="button" class="qbp-x">' + (edit || prev ? 'Fermer' : 'Annuler') + '</button></form>';
     document.body.appendChild(w); anAvWire(w);
-    var inp = w.querySelector('#anIn'), err = w.querySelector('.an-e');
-    w.querySelector('.an-x').onclick = function(){ w.remove(); };
-    w.querySelector('form').addEventListener('submit', function(e){
-      e.preventDefault();
-      var ps = inp.value.replace(/\s+/g, ' ').trim();
-      if (!/^[A-Za-z0-9_À-ÿ .-]{2,20}$/.test(ps)){ err.textContent = '2 à 20 caractères : lettres, chiffres, espace, point, tiret.'; err.hidden = false; return; }
-      anAvApply(); if (window.joAcct) window.joAcct.setNick(ps); w.remove(); toast('Profil créé (aperçu). Bienvenue, ' + ps + ' !');
+    w.querySelector('.an-avg') && w.querySelector('.an-avg').addEventListener('click', function(){ touched = true; });
+    var eg = w.querySelector('.qbp-emo');
+    eg.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('button'); if (!b) return;
+      var on = !b.classList.contains('on') || !edit; emo = on ? b.textContent : '';
+      Array.prototype.forEach.call(eg.querySelectorAll('button'), function(x){ var o = on && x === b; x.classList.toggle('on', o); x.setAttribute('aria-checked', o); });
     });
-  };
-  function openCreate(gp){
-    var cur = window.joAcct ? window.joAcct.get() : {};
-    var sug = String(cur.nick || gp.givenName || (gp.name || '').split(' ')[0] || '').replace(/[^A-Za-z0-9_À-ÿ .-]/g, '').slice(0, 20);
-    var w = document.createElement('div'); w.id = 'acctNew';
-    w.innerHTML = '<div class="an-bg"></div><form class="an-sh"><div class="an-t">Crée ton compte</div><p class="an-p">Choisis ton avatar et le pseudo que les autres joueurs verront.</p>' +
-      anAvHtml() +
-      '<input id="anIn" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" value="' + esc(sug) + '"><p class="an-e" hidden></p>' +
-      '<div class="an-r"><button type="button" class="btn an-x">Annuler</button><button type="submit" class="btn primary">Créer mon compte</button></div></form>';
-    document.body.appendChild(w); anAvWire(w);
-    var inp = w.querySelector('#anIn'), err = w.querySelector('.an-e');
+    var inp = w.querySelector('#anIn'), ci = w.querySelector('#qbCi'), ag = w.querySelector('#qbAg'), err = w.querySelector('.an-e');
     var bad = function(t){ err.textContent = t; err.hidden = false; };
-    w.querySelector('.an-x').onclick = function(){ w.remove(); logout(); };
+    var close = function(){ w.remove(); };
+    w.querySelector('.qbp-x').onclick = function(){ close(); if (!edit && !prev) logout(); };
+    var saveLocal = function(ps, city, age){
+      if (window.joAcct){ window.joAcct.setNick(ps); window.joAcct.setCity && window.joAcct.setCity(city); window.joAcct.setAge && window.joAcct.setAge(age || ''); window.joAcct.setEmo && window.joAcct.setEmo(emo); }
+      if (!edit || touched){ anAvApply(); try { localStorage.setItem('joute-cart-i', String(anAv)); } catch(e){} }
+    };
     w.querySelector('form').addEventListener('submit', async function(e){
-      e.preventDefault();
-      var ps = inp.value.replace(/\s+/g, ' ').trim();
-      if (!/^[A-Za-z0-9_À-ÿ .-]{2,20}$/.test(ps)) return bad('2 à 20 caractères : lettres, chiffres, espace, point, tiret.');
-      var bt = w.querySelector('button[type=submit]'); bt.disabled = true;
-      var c = (cur.country || '').slice(0, 40) || null;
-      var r = await sb.from('profiles').insert({ id:user.id, pseudo:ps, country:c, xp:0 }).select('id,pseudo,country,xp,inv,lv,age').single();
+      e.preventDefault(); err.hidden = true;
+      var ps = inp.value.replace(/\s+/g, ' ').trim(), city = ci.value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24), age = ag.value.trim() ? parseInt(ag.value, 10) : null;
+      if (!/^[A-Za-z0-9_À-ÿ .-]{2,20}$/.test(ps)) return bad('Pseudo : 2 à 20 caractères (lettres, chiffres, espace, point, tiret).');
+      if (age !== null && !(age >= 5 && age <= 120)) return bad('Âge : un nombre entre 5 et 120.');
+      if (prev){ saveLocal(ps, city, age); close(); toast('Aperçu : profil prêt, ' + ps + (emo ? ' ' + emo : '') + ' !'); return; }
+      if (!user || !sb){ return bad('Connexion perdue, réessaie.'); }
+      var bt = w.querySelector('.qbp-go'); bt.disabled = true;
+      var r;
+      if (edit) r = await sb.from('profiles').update({ pseudo:ps, age:age }).eq('id', user.id).select('id,pseudo,country,xp,inv,lv,age').maybeSingle();
+      else r = await sb.from('profiles').insert({ id:user.id, pseudo:ps, country:(cur.country || '').slice(0, 40) || null, xp:0, age:age }).select('id,pseudo,country,xp,inv,lv,age').single();
       bt.disabled = false;
-      if (r.error){ return bad(r.error.code === '23505' ? 'Ce pseudo est déjà pris.' : 'Impossible de créer le compte : ' + r.error.message); }
-      prof = r.data; applyProfile(); anAvApply(); w.remove(); render(); authDone(); toast('Compte créé. Bienvenue, ' + ps + ' !'); setTimeout(function(){ cloudSync(true); }, 600);
+      if (r.error){ return bad(r.error.code === '23505' ? 'Ce pseudo est déjà pris.' : 'Impossible d’enregistrer : ' + r.error.message); }
+      if (r.data) prof = r.data;
+      saveLocal(ps, city, age); applyProfile(); close(); render();
+      if (edit) toast('Profil enregistré.');
+      else { authDone(); toast('Bienvenue dans l’arène, ' + ps + (emo ? ' ' + emo : '') + ' !'); setTimeout(function(){ cloudSync(true); }, 600); }
     });
-    setTimeout(function(){ inp.focus(); inp.select(); }, 60);
+    if (!edit) setTimeout(function(){ try { inp.focus({ preventScroll:true }); } catch(e){} }, 80);
   }
+  window.joCreatePreview = function(){ openForm('preview'); };
+  function openCreate(gp){ openForm('create', gp); }
 
   function render(){
     var box = $('acctBox'); if (!box) return;
     if (user && prof){
-      var em = user.email || '';
-      box.innerHTML = '<div class="ac-in"><div class="ac-g">' + GLOGO + '</div><div class="ac-who"><b>' + esc(prof.pseudo) + '</b><small>' + esc(em) + '</small></div>' +
-        '<button type="button" class="btn ac-out"' + (busy ? ' disabled' : '') + '>Se déconnecter</button></div>' +
-        '<p class="ac-hint" id="acSync">' + esc(syncTxt()) + '</p>' +
-        '<button type="button" class="linkbtn ac-del" style="margin-top:6px">Supprimer mon compte</button><div class="ac-delc" hidden><p class="ac-hint">Ton compte, ta sauvegarde en ligne et tes amis seront supprimés définitivement.</p><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ac-delno">Annuler</button><button type="button" class="btn ac-delok" style="background:#B3261E!important;color:#fff!important;border-color:#B3261E!important">Supprimer</button></div></div>';
+      var em = user.email || '', me = window.joAcct ? window.joAcct.get() : {};
+      var mk = em.replace(/^(.{1,4})[^@]*(@.*)$/, function(m, a, b){ return a + '••••' + b; });
+      var nm = String(prof.pseudo || me.nick || '');
+      box.innerHTML = '<div class="qba"><div class="qba-who"><div class="qba-av">' + (me.photo ? '<img src="' + esc(me.photo) + '" alt="">' : esc(nm.charAt(0).toUpperCase())) + '</div><div class="qba-n"><b>' + esc(nm) + (me.emo ? ' ' + esc(me.emo) : '') + '</b><small>' + GLOGO + '<span>' + esc(mk) + '</span></small></div></div>' +
+        '<div class="qba-st"><div><strong>' + (me.lv || 1) + '</strong><span>Niveau</span></div><div><strong>' + (me.played | 0) + '</strong><span>Duels</span></div><div><strong>' + (me.wins | 0) + '</strong><span>Victoires</span></div></div>' +
+        '<div class="qba-sync"><i></i><span id="acSync">' + esc(syncTxt()) + '</span></div>' +
+        '<div class="qba-acts"><button type="button" class="qba-ed">Modifier le profil</button><button type="button" class="ac-out"' + (busy ? ' disabled' : '') + '>Se déconnecter</button></div>' +
+        '<button type="button" class="qba-del ac-del">Supprimer mon compte</button><div class="qba-delc ac-delc" hidden><p>Ton compte, ta sauvegarde en ligne et tes amis seront supprimés définitivement.</p><div><button type="button" class="ac-delno">Annuler</button><button type="button" class="ac-delok">Supprimer</button></div></div></div>';
       box.querySelector('.ac-out').onclick = logout;
+      box.querySelector('.qba-ed').onclick = function(){ openForm('edit'); };
       var dc = box.querySelector('.ac-delc');
       box.querySelector('.ac-del').onclick = function(){ dc.hidden = false; };
       box.querySelector('.ac-delno').onclick = function(){ dc.hidden = true; };
@@ -19809,19 +19832,26 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
     } catch(e){}
     render();
     onboard();
+    var ap = (location.search.match(/[?&]apercu=(\w+)/) || [])[1];
+    if (ap === 'connexion') onboard(true);
+    else if (ap === 'profil'){ var ix = setInterval(function(){ if (!$('ix')){ clearInterval(ix); var ob = $('onb'); if (ob) ob.remove(); openForm('preview'); } }, 300); }
   }
 
   /* Première utilisation : après l'intro, écran de connexion avant d'accéder à l'app */
   var ONB_KEY = 'joute-onboarded';
   function onbDone(){ try { return sessionStorage.getItem(ONB_KEY) === '1'; } catch(e){ return true; } }
   function authDone(){ try { sessionStorage.setItem(ONB_KEY, '1'); } catch(e){} var o = $('onb'); if (o){ o.classList.add('out'); setTimeout(function(){ o.remove(); }, 450); } }
-  function onboard(){
-    if ((native && onbDone()) || (user && prof) || $('onb') || $('acctNew')) return; /* v600 : sur le site, connexion Google obligatoire */
-    if ($('ix')) { setTimeout(onboard, 300); return; }
-    var o = document.createElement('div'); o.id = 'onb';
+  function onboard(force){
+    if (!force && ((native && onbDone()) || (user && prof))) return; /* v600 : sur le site, connexion Google obligatoire */
+    if ($('onb') || $('acctNew')) return;
+    if ($('ix')) { setTimeout(function(){ onboard(force); }, 300); return; }
+    var o = document.createElement('div'); o.id = 'onb'; o.className = 'qb';
+    var QC = window.joCart || [], qa = QC.length ? Math.floor(Math.random() * QC.length) : 0, qz = QC.length > 1 ? (qa + 1 + Math.floor(Math.random() * (QC.length - 1))) % QC.length : 0;
     o.innerHTML = '<div class="onb-in"><div class="onb-logo">J<span class="onb-o"><svg viewBox="0 0 36 36"><g><path d="M18 18L18.8 2.0A16 16 0 0 1 31.4 9.3Z" fill="#3BA7E0"/><path d="M18 18L32.3 10.7A16 16 0 0 1 32.3 25.3Z" fill="#E0589F"/><path d="M18 18L31.4 26.7A16 16 0 0 1 18.8 34Z" fill="#F5A800"/><path d="M18 18L17.2 34A16 16 0 0 1 4.6 26.7Z" fill="#9A6B3F"/><path d="M18 18L3.7 25.3A16 16 0 0 1 3.7 10.7Z" fill="#2FB26B"/><path d="M18 18L4.6 9.3A16 16 0 0 1 17.2 2Z" fill="#FF7A1A"/></g><circle cx="18" cy="18" r="4.2" fill="#111"/><circle cx="18" cy="18" r="2.6" fill="#fff"/></svg></span>UTE</div>' +
-      '<p class="onb-t">Bienvenue !</p><p class="onb-p">Connecte-toi : ta progression, ton profil et tes amis seront sauvegardés et retrouvés sur tous tes ' + (native ? 'téléphones' : 'appareils') + '.</p>' +
-      '<div class="acct onb-acct"><button type="button" class="btn ac-google">' + GLOGO + '<span>Continuer avec Google</span></button>' + (isIOS() ? '<button type="button" class="btn ac-apple">' + ALOGO + '<span>Continuer avec Apple</span></button>' : '') + '</div>' +
+      (QC.length > 1 ? '<div class="qb-vs" aria-hidden="true"><img src="' + QC[qa][0] + '" alt=""><i>VS</i><img src="' + QC[qz][0] + '" alt=""></div>' : '') +
+      '<h1 class="qb-big">Prouve que t’es<br><em>le plus calé.</em></h1><p class="qb-sub">Duels de culture générale contre des vrais joueurs.</p>' +
+      '<div class="acct onb-acct"><div class="qb-ring"><button type="button" class="btn ac-google">' + GLOGO + '<span>Continuer avec Google</span></button></div>' + (isIOS() ? '<button type="button" class="btn ac-apple">' + ALOGO + '<span>Continuer avec Apple</span></button>' : '') + '</div>' +
+      '<p class="qb-fine">Ton profil, tes amis et ta progression sont gardés sur tous tes ' + (native ? 'téléphones' : 'appareils') + '.</p>' +
       (native ? '<button type="button" class="onb-skip">Plus tard</button>' : '') + '</div>';
     try { var lg = o.querySelector('.onb-logo'), br = document.querySelector('header .brand'); if (lg && br){ var cl = br.cloneNode(true); Array.prototype.forEach.call(cl.querySelectorAll('[id]'), function(e){ e.removeAttribute('id'); }); Array.prototype.forEach.call(cl.querySelectorAll('button'), function(e){ e.disabled = true; e.tabIndex = -1; }); cl.classList.add('onb-brand'); lg.replaceWith(cl); } } catch(e){}
     document.body.appendChild(o);
@@ -19835,7 +19865,87 @@ html body.padmode #duel .status,html body.padmode #duel .duelfoot,html body.padm
   addEventListener('pageshow', function(e){ if (e.persisted && busy && !user){ busy = false; render(); var ob = $('onb') && $('onb').querySelector('.ac-google'); if (ob){ ob.disabled = false; ob.querySelector('span').textContent = 'Continuer avec Google'; } } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
-</script><style id="onbBrandCss">html.ios-noG .acct .ac-google{display:none!important}html.ios-noG .acct .ac-apple{margin-top:0}#onb .onb-brand{display:flex;justify-content:center;margin:0 0 34px;transform:scale(1.55);transform-origin:center;pointer-events:none}#onb .onb-brand .pie{pointer-events:none}.acct .ac-apple{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:10px;background:#000!important;color:#fff!important;border:1px solid #000!important;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif!important;font-weight:600!important;font-size:17px!important;text-transform:none!important;letter-spacing:0!important}</style>
+</script><style id="qbLookCss">
+/* v602 : look B « Nuit de duel » (connexion, création du profil, bloc Compte) */
+#onb.qb{background:radial-gradient(120% 70% at 50% 0%,#2a2a35 0,#0d0d10 62%)!important;color:#fff;overflow-y:auto;align-items:center}
+#onb.qb .onb-in{max-width:400px;padding:12px 0}
+#onb.qb .onb-brand{filter:invert(1) hue-rotate(180deg);margin:0 0 22px}
+.qb-vs{display:flex;justify-content:center;align-items:center;margin:8px 0 2px}
+.qb-vs img{width:min(30vw,116px);height:min(30vw,116px);border-radius:50%;border:4px solid #fff;object-fit:cover;filter:none!important;-webkit-filter:none!important;background:#222}
+.qb-vs img:first-child{transform:rotate(-8deg);box-shadow:0 0 0 4px #3BA7E0;animation:qbIn1 .7s cubic-bezier(.2,.9,.3,1.2) both}
+.qb-vs img:last-child{transform:rotate(8deg);box-shadow:0 0 0 4px #E0589F;animation:qbIn2 .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes qbIn1{from{transform:translateX(-60px) rotate(-30deg);opacity:0}}
+@keyframes qbIn2{from{transform:translateX(60px) rotate(30deg);opacity:0}}
+.qb-vs i{font:italic 900 34px/1 'Inter Tight',sans-serif;margin:0 -14px;z-index:2;background:#FF4F00;color:#fff;border-radius:12px;padding:5px 10px 5px 8px;transform:rotate(-6deg);animation:qbPop .5s .45s cubic-bezier(.2,.9,.3,1.6) both}
+@keyframes qbPop{from{transform:scale(0) rotate(-40deg)}}
+.qb-big{font:italic 900 clamp(34px,10vw,44px)/1.02 'Inter Tight',sans-serif;letter-spacing:-.035em;margin:24px 0 10px;color:#fff}
+.qb-big em{font-style:inherit;background:linear-gradient(90deg,#3BA7E0,#E0589F,#F5A800);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.qb-sub{color:#bbb;font:400 15px/1.4 'Inter Tight',sans-serif;margin:0 0 30px;max-width:300px}
+@property --qa{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes qbRing{to{--qa:360deg}}
+.qb-ring{padding:3px;border-radius:999px;background:conic-gradient(from var(--qa),#3BA7E0,#E0589F,#F5A800,#2FB26B,#3BA7E0);animation:qbRing 3s linear infinite;width:100%;box-sizing:border-box}
+html body #onb .qb-ring .ac-google{border:0!important;border-radius:999px!important;padding:16px!important;min-height:56px!important;font:800 17px/1 'Inter Tight',sans-serif!important;background:#fff!important;color:#111!important;letter-spacing:0!important;box-shadow:none!important;width:100%}
+html body #onb.qb .ac-apple{border-radius:999px!important;min-height:56px!important;margin-top:12px;background:#fff!important;color:#000!important}
+.qb-fine{font:400 12px/1.4 'Inter Tight',sans-serif;color:#888;margin:14px 0 0}
+#onb.qb .onb-skip{color:#fff}
+/* création / modification du profil */
+#acctNew.qbp{display:block;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0%,#2a2a35 0,#0d0d10 62%);color:#fff;-webkit-overflow-scrolling:touch}
+.qbp-in{max-width:440px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 22px calc(26px + env(safe-area-inset-bottom,0px));min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;animation:qbUp .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes qbUp{from{opacity:0;transform:translateY(24px)}}
+.qbp-top{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+#acctNew.qbp .an-avp{width:76px;height:76px;flex:none;margin:0;border:3px solid #fff;box-shadow:0 0 0 3px #E0589F;border-radius:50%;overflow:hidden;background:#222}
+.qbp-t{font:italic 900 32px/1 'Inter Tight',sans-serif;letter-spacing:-.03em;margin:0 0 6px}
+.qbp-p{margin:0;font:400 13px/1.35 'Inter Tight',sans-serif;color:#aaa}
+.qbp-f{border-bottom:1px solid #444;padding:8px 0 4px;margin-bottom:8px;transition:border-color .2s}
+.qbp-f:focus-within{border-color:#E0589F}
+.qbp-f label{display:block;font:700 11px 'Inter Tight',sans-serif;color:#999;text-transform:uppercase;letter-spacing:.12em}
+#acctNew.qbp .qbp-f input{display:block;width:100%;box-sizing:border-box;border:0;outline:0;background:none;color:#fff;font:800 19px/1.3 'Inter Tight',sans-serif;padding:3px 0;margin:0;-webkit-appearance:none;appearance:none;border-radius:0}
+.qbp-f input::placeholder{color:#555}
+.qbp-f input::-webkit-outer-spin-button,.qbp-f input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qbp-two{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.qbp-l{font:700 11px 'Inter Tight',sans-serif;color:#999;text-transform:uppercase;letter-spacing:.12em;margin:10px 0 8px}
+.qbp-emo{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.qbp-emo button{aspect-ratio:1;border-radius:12px;border:2px solid transparent;background:#1d1d24;font-size:22px;line-height:1;padding:0;cursor:pointer;transition:transform .15s,border-color .15s;color:#fff}
+.qbp-emo button.on{border-color:#fff;background:#33333d;transform:scale(1.08)}
+#acctNew.qbp .an-avg{grid-template-columns:repeat(5,1fr);gap:8px}
+#acctNew.qbp .an-avg button.on{border-color:#fff;box-shadow:0 0 0 3px #E0589F}
+.qbp-go{margin-top:20px;border:0;border-radius:999px;padding:16px;font:800 17px/1 'Inter Tight',sans-serif;width:100%;background:linear-gradient(90deg,#FF4F00,#E0589F);color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(224,88,159,.35)}
+.qbp-go[disabled]{opacity:.6}
+.qbp-x{margin:12px auto 0;background:none;border:0;color:#888;font:600 13px 'Inter Tight',sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+#acctNew.qbp .an-e{color:#ff8a80;margin:10px 0 0}
+#acctNew.qbp img{filter:none!important;-webkit-filter:none!important}
+/* bloc Compte des réglages */
+.qba{border-radius:22px;padding:16px;background:radial-gradient(120% 90% at 0% 0%,#2a2a35 0,#141419 70%);color:#fff;font-family:'Inter Tight',sans-serif}
+.qba-who{display:flex;align-items:center;gap:12px}
+.qba-av{width:58px;height:58px;flex:none;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 3px #3BA7E0;background:#333;display:grid;place-items:center;font:900 24px 'Inter Tight',sans-serif}
+.qba-av img{width:100%;height:100%;object-fit:cover;display:block;filter:none!important;-webkit-filter:none!important}
+.qba-n{min-width:0;flex:1}
+.qba-n b{display:block;font:900 20px/1.15 'Inter Tight',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qba-n small{display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;margin-top:3px;overflow:hidden;white-space:nowrap}
+.qba-n small svg{width:14px;height:14px;flex:none;filter:none!important}
+.qba-st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 12px;text-align:center}
+.qba-st div{border-radius:12px;padding:8px 4px;background:rgba(255,255,255,.07)}
+.qba-st strong{display:block;font:900 20px/1.1 'Inter Tight',sans-serif}
+.qba-st span{font-size:11px;color:#aaa}
+.qba-sync{display:flex;align-items:center;gap:8px;font-size:12px;color:#bbb}
+.qba-sync i{width:8px;height:8px;flex:none;border-radius:50%;background:#2FB26B;box-shadow:0 0 0 4px rgba(47,178,107,.25)}
+.qba-acts{display:flex;gap:8px;margin-top:14px}
+html body .qba .qba-acts button{flex:1;border-radius:12px!important;padding:11px 6px!important;min-height:0!important;font:700 13px/1.1 'Inter Tight',sans-serif!important;cursor:pointer;border:2px solid #fff!important;background:none!important;color:#fff!important;text-transform:none!important;letter-spacing:0!important}
+html body .qba .qba-acts .qba-ed{background:#fff!important;color:#111!important}
+.qba-del{display:block;margin:12px auto 0;background:none;border:0;color:#ff8a80;font:600 12px 'Inter Tight',sans-serif;text-decoration:underline;cursor:pointer}
+.qba-delc{margin-top:10px;font-size:13px;color:#ddd;text-align:center}
+.qba-delc p{margin:0 0 10px}
+.qba-delc div{display:flex;gap:8px}
+html body .qba .qba-delc button{flex:1;border-radius:12px!important;padding:10px!important;min-height:0!important;font:700 13px 'Inter Tight',sans-serif!important;border:2px solid #fff!important;background:none!important;color:#fff!important;text-transform:none!important}
+html body .qba .qba-delc .ac-delok{background:#B3261E!important;border-color:#B3261E!important}
+html body #onb .qb-big{color:#fff!important;-webkit-text-fill-color:#fff}
+html body #onb .qb-big em{-webkit-text-fill-color:transparent;color:transparent!important}
+html body #acctNew.qbp .qbp-f input{color:#fff!important;-webkit-text-fill-color:#fff;background:none!important;border:0!important;box-shadow:none!important}
+html body .qba,html body #acctBox .qba{border-radius:22px!important}
+html body .qba .qba-av,html body .qba .qba-av img{border-radius:50%!important}
+html body .qba .qba-st div{border-radius:12px!important}
+@media(prefers-reduced-motion:reduce){.qb-ring,.qb-vs img,.qb-vs i,.qbp-in{animation:none!important}}
+</style><style id="onbBrandCss">html.ios-noG .acct .ac-google{display:none!important}html.ios-noG .acct .ac-apple{margin-top:0}#onb .onb-brand{display:flex;justify-content:center;margin:0 0 34px;transform:scale(1.55);transform-origin:center;pointer-events:none}#onb .onb-brand .pie{pointer-events:none}.acct .ac-apple{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:10px;background:#000!important;color:#fff!important;border:1px solid #000!important;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif!important;font-weight:600!important;font-size:17px!important;text-transform:none!important;letter-spacing:0!important}</style>
 <style id="endScrCss">
 /* Écran de fin : titre en relief (or / pierre / argent), bannière papier, plaque de niveau */
 html body #result #verdict.vimg{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:initial!important;color:transparent!important;font-size:0!important;line-height:0!important;letter-spacing:0!important;text-shadow:none!important;padding:0!important;margin:4px -6px 0!important;width:calc(100% + 12px);animation:none!important}
