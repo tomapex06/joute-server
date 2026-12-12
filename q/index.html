@@ -115,8 +115,8 @@ html body.a3 .modes .mode .md{font:400 10px/1.4 var(--mono)!important;text-trans
 .a3nav button{background:none;border:0;padding:6px 0;font:400 11px/1 'JetBrains Mono',monospace;letter-spacing:.04em;color:#111;text-align:left;cursor:pointer}
 .a3nav button.on{font-weight:700;color:#C23A00}
 .a3nav button.on::before{content:"["}.a3nav button.on::after{content:"]"}
-html body.a3.a3-home .app{padding-bottom:84px}
-html body.a3:not(.a3-home) .a3nav{display:none}
+html body.a3.a3-home .app,html body.a3.a3-tab .app{padding-bottom:84px}
+html body.a3:not(.a3-home):not(.a3-tab) .a3nav{display:none}
 
 /* ---------- choix de l'adversaire ---------- */
 html body.a3 #pick h1{font-size:clamp(46px,14vw,64px)!important}
@@ -4938,7 +4938,7 @@ if (window.__JOVID) document.addEventListener('DOMContentLoaded', function(){ do
           <button type="button" class="btn primary" id="frScan">Scanner un QR code</button><small id="frCount"></small></div>
       </div>
     </div>
-    <div>
+    <div hidden><!-- v601 : réglage « Fond animé » retiré (demande de Tom) -->
       <div class="lab">Fond animé</div>
       <div class="seg" id="sBg" role="group" aria-label="Fond animé"><button type="button" data-b="off" aria-pressed="false"><b>Aucun</b></button><button type="button" data-b="prism" aria-pressed="true"><b>Prism</b></button><button type="button" data-b="lines" aria-pressed="false"><b>Lignes</b></button><button type="button" data-b="galaxy" aria-pressed="false"><b>Galaxy</b></button></div>
     </div>
@@ -20475,6 +20475,9 @@ if(and){try{if(!sessionStorage.getItem('joTry'+c)){sessionStorage.setItem('joTry
     n.addEventListener('click', function(e){
       var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
       var a = b.getAttribute('data-a');
+      /* v601 : depuis Actu / réglages / profil, on revient d'abord à l'accueil */
+      var back = ['hubBack', 'setBack', 'profBack'].map($).filter(function(x){ return x && x.offsetParent !== null; })[0];
+      if (back){ back.click(); setTimeout(function(){ b.click(); }, 80); return; }
       if (a === 'salon'){ if (window.joSalonTab) window.joSalonTab(true); return; }
       if (window.joSalonTab) window.joSalonTab(false);
       if (a === 'play'){ window.scrollTo({ top:0, behavior:'smooth' }); }
@@ -20698,6 +20701,10 @@ if(and){try{if(!sessionStorage.getItem('joTry'+c)){sessionStorage.setItem('joTry
     try {
       var home = $('home');
       B.classList.toggle('a3-home', vis(home));
+      /* v601 : la barre du bas reste sur Actu, Amis (réglages) et Moi */
+      var tabOn = vis($('hub')) ? 'feed' : vis($('settings')) ? 'friends' : vis($('profile')) ? 'me' : '';
+      B.classList.toggle('a3-tab', !!tabOn);
+      var nv = $('a3nav'); if (nv && (tabOn || vis(home))){ var sl = $('slTab'), want = tabOn || (sl && !sl.hidden ? 'salon' : 'play'); Array.prototype.forEach.call(nv.querySelectorAll('button[data-a]'), function(b){ var on = b.getAttribute('data-a') === want; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); }); }
       logo(); duel(); result();
     } catch(e){}
   }
