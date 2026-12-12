@@ -851,6 +851,20 @@ html body.a3 #ptList .prow .pn,html body.a3 .t3d .t3-ti,html body.a3 .m3d .m3-ti
 html body.a3 #ptList .prow.me .pn::after{font-family:'JetBrains Mono',monospace!important;font-weight:400!important;letter-spacing:.04em!important;font-size:.42em!important}
 /* v32 : bouton de fin de l'écran adversaire lisible */
 .a3ld.lF .ft{color:#111}
+/* v641 : écran adversaire — moitiés à la couleur du perso, perso entier, VS bicolore */
+.a3ld.lF .zT{background:var(--c1,#FF4F00);transition:background .25s}
+.a3ld.lF .zB{background:var(--c2,#E4E4E0);transition:background .25s}
+.a3ld.lF .ft::before{background:var(--c1,#FF4F00)}
+.a3ld.lF .b1,.a3ld.lF .b2{border:0!important}
+.a3ld.lF .b1{width:min(74vw,44vh,440px);left:-8vw;top:calc(53% - min(74vw,44vh,440px));clip-path:none}
+.a3ld.lF .b2{width:min(68vw,40vh,400px);right:-8vw;bottom:11%;background:none!important}
+.a3ld.lF .b1 > img,.a3ld.lF .b2 > img{position:absolute;inset:0;width:100%;height:100%!important;max-height:none!important}
+.a3ld.lF .ph img{-webkit-mask-image:radial-gradient(ellipse 60% 64% at 50% 50%,#000 74%,transparent 100%);mask-image:radial-gradient(ellipse 60% 64% at 50% 50%,#000 74%,transparent 100%)}
+.a3ld.lF .vs{width:auto;aspect-ratio:auto;border:0;border-radius:0;background:none;top:53%;font-size:clamp(84px,30vw,170px);font-style:italic;line-height:.8;letter-spacing:-.08em;display:flex;transform:translate(-50%,-50%) rotate(-10deg);animation:a3ldVb .5s .55s cubic-bezier(.3,1.6,.5,1) both}
+.a3ld.lF .vs span{-webkit-text-stroke:4px #111;paint-order:stroke fill;text-shadow:5px 5px 0 #111}
+.a3ld.lF .vs span:first-child{color:var(--c1,#FF4F00);-webkit-text-fill-color:var(--c1,#FF4F00);transform:translateY(-6%)}
+.a3ld.lF .vs span:last-child{color:var(--c2,#E4E4E0);-webkit-text-fill-color:var(--c2,#E4E4E0);transform:translateY(6%)}
+@keyframes a3ldVb{from{transform:translate(-50%,-50%) rotate(-40deg) scale(0)}}
 /* v36 : titres animés « Mix » */
 html body.a3 #themes .gh{position:relative;border-top:0!important;padding-top:8px!important}
 html body.a3 #themes .gh::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#111;transform-origin:left}
@@ -20885,13 +20899,17 @@ try { window.joShImpact = function(){}; } catch(e){}
         '<div class="b2' + (opCut ? ' cut' : ' ph') + '"><img src="' + opPh + '" alt=""></div>' +
         '<div class="n1"><div class="m">Toi</div><div class="nm d">' + esc(me) + '</div></div>' +
         '<div class="n2"><div class="m">' + (srch ? 'Recherche…' : 'Adversaire') + '</div><div class="nm d">' + esc(srch ? '…' : op) + '</div></div>' +
-        '<div class="vs d">VS</div>' +
+        '<div class="vs d"><span>V</span><span>S</span></div>' +
         '<div class="ft m"><span>' + esc(theme) + '</span><span class="bl">Touche pour commencer</span></div>';
     }
     if (!solo){
       Array.prototype.forEach.call(o.querySelectorAll('.b1.ph img, .b2.ph img'), function(im){
         toon(im.src, function(cut){ if (!cut) return; im.src = cut; im.parentNode.classList.remove('ph'); im.parentNode.classList.add('cut'); });
       });
+    }
+    if (!solo && window.joBg){ /* v641 : chaque moitié prend la couleur de fond du perso */
+      window.joBg(myPh, function(c){ if (c) o.style.setProperty('--c1', c); });
+      window.joBg(opPh, function(c){ if (c) o.style.setProperty('--c2', c); });
     }
     o.addEventListener('click', function(){ var s = $('introSkip'); if (s) s.click(); });
     document.body.appendChild(o); if (!ix.classList.contains('a3ldOn')) ix.classList.add('a3ldOn');
