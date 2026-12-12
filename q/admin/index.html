@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d0d10">
+<title>Quizora · Back-office</title>
+<link rel="icon" href="../quizora-512.png">
+<link rel="apple-touch-icon" href="../quizora-512.png">
+<style>
+:root{--bg:#0d0d10;--card:#17171d;--card2:#1d1d24;--line:#2a2a35;--ink:#f4f4f7;--mut:#9a9aa8;--blue:#3BA7E0;--pink:#E0589F;--gold:#F5A800;--green:#2FB26B;--orange:#FF4F00;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(120% 60% at 50% 0%,#2a2a35 0,#0d0d10 62%) fixed}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.grad{background:linear-gradient(90deg,var(--blue),var(--pink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:0;line-height:1.1}
+h2{font-size:15px;font-weight:800;margin:0 0 10px;letter-spacing:.02em;text-transform:uppercase;color:var(--mut)}
+header{padding:18px 0 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:44px;height:44px;border-radius:12px}
+header .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:99px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.k{border:0;background:linear-gradient(90deg,var(--orange),var(--pink));color:#fff}
+.btn:disabled{opacity:.5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 18px}
+.tile{background:radial-gradient(120% 90% at 0% 0%,#2a2a35 0,#141419 70%);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tile b{display:block;font-size:30px;font-weight:900;line-height:1.05}
+.tile span{font-size:12px;color:var(--mut);font-weight:600}
+.tile small{display:block;font-size:12px;color:var(--green);font-weight:700;margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}.pl{grid-template-columns:44px 1fr auto;gap:10px}.av{width:44px;height:44px;font-size:18px}}
+.chart{display:flex;align-items:flex-end;gap:3px;height:130px;padding-top:16px}
+.chart div{flex:1;background:linear-gradient(180deg,var(--pink),var(--blue));border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart div.z{background:var(--line)}
+.chart div i{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--ink);font-weight:700}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:6px}
+.split{margin:6px 0 14px}
+.split .bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0}
+.split .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}
+.split .lg b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1;min-width:180px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit}
+.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:99px;padding:7px 12px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.chip.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.pl{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
+.pl:first-child{border-top:0}
+.av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#fff;overflow:hidden;position:relative}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.on::after{content:"";position:absolute;right:2px;bottom:2px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--card)}
+.nm{font-weight:800;font-size:16px}
+.sub{color:var(--mut);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tag{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--card2);border:1px solid var(--line);color:var(--ink)}
+.tag.g{border-color:#4285F4;color:#8fb4ff}
+.tag.a{border-color:#bbb;color:#ddd}
+.tag.n{border-color:var(--green);color:#7fe0a8}
+.rt{text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
+.rt b{color:var(--ink);font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.note{color:var(--mut);font-size:12px;margin:8px 0 40px;text-align:center}
+#gate{max-width:380px;margin:16vh auto;padding:0 16px;text-align:center}
+#gate img{width:84px;height:84px;border-radius:22px;margin-bottom:14px}
+#gate input{width:100%;margin:16px 0 10px;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;text-align:center}
+#gate .btn.k{font-size:16px;padding:14px 26px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#111;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <img src="../quizora-512.png" alt="">
+  <h1 class="grad">Back-office Quizora</h1>
+  <div id="bioBox" hidden>
+    <p style="color:var(--mut)">Déverrouille avec ton empreinte ou Face ID.</p>
+    <button class="btn k" id="bioGo">👆 Déverrouiller</button>
+    <p><button class="btn" id="bioKey" style="margin-top:14px">Utiliser la clé à la place</button></p>
+  </div>
+  <div id="keyBox">
+    <p style="color:var(--mut)">Saisis ta clé d'administration (la même que pour Joute).</p>
+    <input id="tok" type="password" autocomplete="off" placeholder="Clé">
+    <button class="btn k" id="go">Entrer</button>
+  </div>
+  <p id="gerr" style="color:var(--bad)"></p>
+</div>
+<div id="app" hidden>
+<div class="wrap">
+  <header>
+    <img src="../quizora-512.png" alt="">
+    <div><h1 class="grad">Back-office Quizora</h1><div class="sub" id="upd"></div></div>
+    <span class="sp"></span>
+    <button class="btn" id="ref">↻ Actualiser</button>
+    <a class="btn" href="/admin/">Questions</a>
+    <button class="btn" id="bioSet" hidden>Activer l'empreinte</button>
+    <button class="btn" id="out">Déconnexion</button>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <div class="two">
+    <div class="panel"><h2>Inscriptions · 30 derniers jours</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
+    <div class="panel" id="splits"></div>
+  </div>
+  <div class="panel">
+    <h2>Joueurs inscrits</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Chercher un pseudo, une ville, un e-mail…">
+    </div>
+    <div class="tools" id="flt">
+      <button class="chip on" data-f="all">Tous</button>
+      <button class="chip" data-f="new">Nouveaux (7 j)</button>
+      <button class="chip" data-f="act">Actifs (7 j)</button>
+      <button class="chip" data-f="google">Google</button>
+      <button class="chip" data-f="apple">Apple</button>
+      <button class="chip" data-f="web">Site joute.co/q</button>
+    </div>
+    <div id="list"></div>
+  </div>
+  <p class="note">Seuls les joueurs qui ont créé un compte apparaissent ici. Les données viennent directement de la base Quizora et ne sont visibles qu'avec ta clé.</p>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+var API='https://rukvvvtcmirkkykknzio.supabase.co/rest/v1/rpc/', KEY='sb_publishable_VviBAmGKmK6F3UuE3yyPZQ_zTcmD--t';
+var TH={"geo": "Géographie", "lng": "Langue française", "bib": "Christianisme", "cor": "Islam", "tor": "Judaïsme", "rmo": "Religions du monde", "act": "Actualités", "his": "Histoire", "sci": "Sciences", "qua": "Physique quantique", "arc": "Architecture", "mat": "Mathématiques", "bkb": "Basket", "ast": "Astronomie", "san": "Santé", "crp": "Corps humain", "phy": "Physique", "myt": "Mythologie", "pnt": "Peinture", "spin": "Roue de la fortune", "cin": "Cinéma", "spo": "Sport", "cap": "Capitales", "aut": "Automobiles", "log": "Logos", "dis": "Disney", "chi": "Chimie", "cg": "Culture générale", "hp": "Harry Potter", "slo": "Slogans", "afr": "Afrique", "sim": "Les Simpson", "gta": "GTA", "clu": "Clubs français", "des": "Desserts", "sav": "Savants", "jus": "Justice & droit", "gas": "Gastronomie", "exp": "Expressions", "mus": "Classique", "pok": "Pokémon", "liv": "Livres", "mon": "Monnaies", "bio": "Biologie", "a14": "Année 2014", "ser": "Séries & sagas", "mzk": "Musique", "nat": "Animaux & nature", "jv": "Tech & jeux vidéo", "calc": "Calcul mental", "mec": "Mécanique auto", "ttt": "Morpion", "c4": "Puissance 4", "chess": "Échecs", "flag": "Drapeaux", "art": "Art", "bt": "Blind test", "l1": "Ligue 1"};
+var tok='',data=null,flt='all',srch='';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},1800)}
+function rpc(fn,body){body=Object.assign({p_token:tok},body||{});return fetch(API+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){var d=t?JSON.parse(t):null;if(!r.ok)throw new Error(d&&d.message||('http '+r.status));return d})})}
+function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+var DAY=864e5;
+function ago(x){if(!x)return '—';var m=(Date.now()-new Date(x))/60000;if(m<2)return 'en ligne';if(m<60)return 'il y a '+Math.round(m)+' min';var h=m/60;if(h<24)return 'il y a '+Math.round(h)+' h';var d=h/24;return d<30?'il y a '+Math.round(d)+' j':new Date(x).toLocaleDateString('fr-FR')}
+function fdate(x){return x?new Date(x).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'—'}
+function hue(s){var h=0;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function devOf(r){
+  var ua=r.ua||'',d=r.dev||'',pl=r.plat||'',v=r.ver||'',src=d||ua,dev='?',app='';
+  if(/iPad/.test(src))dev='iPad';else if(/iPhone|iOS/.test(src))dev='iPhone';else if(/Android/.test(src))dev='Android';else if(/Macintosh|Mac OS/.test(src))dev='Mac';else if(/Windows/.test(src))dev='PC';else if(/Linux/.test(src))dev='Ordinateur';
+  if(pl==='web'||/web/.test(v))app='Site';else if(pl==='ios'||pl==='android'||/; wv\)/.test(ua))app='Appli';else if(ua)app=(/iPhone|iPad/.test(ua)&&!/Safari/.test(ua))?'Appli':'Site';
+  return {dev:dev,app:app,quizora:/quizora/i.test(v)};
+}
+function tn(k){return TH[k]||k}
+function render(){
+  var P=data.players||[],now=Date.now(),n7=0,n1=0,a1=0,a7=0,games=0,goo=0,app=0,web=0,appli=0,ios=0,and=0,pc=0,ages=[],cities={};
+  P.forEach(function(r){
+    var c=r.created?now-new Date(r.created):1e15,s=r.seen?now-new Date(r.seen):1e15;
+    if(c<DAY)n1++;if(c<7*DAY)n7++;if(s<DAY)a1++;if(s<7*DAY)a7++;games+=r.played||0;
+    var pv=r.prov||[];if(pv.indexOf('google')>=0)goo++;if(pv.indexOf('apple')>=0)app++;
+    var o=devOf(r);r._o=o;if(o.app==='Site')web++;else if(o.app==='Appli')appli++;
+    if(/iPhone|iPad/.test(o.dev))ios++;else if(o.dev==='Android')and++;else if(o.dev!=='?')pc++;
+    if(r.age)ages.push(r.age);if(r.city){var k=r.city.trim();cities[k]=(cities[k]||0)+1}
+  });
+  var avg=ages.length?Math.round(ages.reduce(function(a,b){return a+b},0)/ages.length):null;
+  $('tiles').innerHTML=[
+    [P.length,'joueurs inscrits',n7?'+'+n7+' cette semaine':''],
+    [n1,'nouveaux aujourd’hui',''],
+    [a1,'actifs 24 h',''],
+    [a7,'actifs 7 jours',''],
+    [games,'parties jouées',''],
+    [data.invites||0,'défis envoyés',(data.friendships||0)+' liens d’amitié'],
+    [avg?avg+' ans':'—','âge moyen',ages.length?ages.length+' ont donné leur âge':'']
+  ].map(function(t){return '<div class="tile"><b>'+t[0]+'</b><span>'+t[1]+'</span>'+(t[2]?'<small>'+esc(t[2])+'</small>':'')+'</div>'}).join('');
+  // graphique 30 jours
+  var days=[],t0=new Date();t0.setHours(0,0,0,0);
+  for(var i=29;i>=0;i--)days.push({d:new Date(t0.getTime()-i*DAY),n:0});
+  P.forEach(function(r){if(!r.created)return;var d=new Date(r.created);d.setHours(0,0,0,0);var idx=29-Math.round((t0-d)/DAY);if(idx>=0&&idx<30)days[idx].n++});
+  var mx=Math.max.apply(null,days.map(function(x){return x.n}).concat([1]));
+  $('chart').innerHTML=days.map(function(x){return '<div class="'+(x.n?'':'z')+'" style="height:'+(x.n?Math.max(6,100*x.n/mx):2)+'%" title="'+x.d.toLocaleDateString('fr-FR')+' : '+x.n+'">'+(x.n?'<i>'+x.n+'</i>':'')+'</div>'}).join('');
+  $('axis').innerHTML='<span>'+days[0].d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span><span>aujourd’hui</span>';
+  function split(title,parts){var tot=parts.reduce(function(a,p){return a+p[1]},0)||1;return '<div class="split"><h2>'+title+'</h2><div class="bar">'+parts.map(function(p){return p[1]?'<span style="width:'+(100*p[1]/tot)+'%;background:'+p[2]+'"></span>':''}).join('')+'</div><div class="lg">'+parts.map(function(p){return '<span><i class="dot" style="background:'+p[2]+'"></i>'+p[0]+' <b>'+p[1]+'</b></span>'}).join('')+'</div></div>'}
+  var top=Object.keys(cities).sort(function(a,b){return cities[b]-cities[a]}).slice(0,5);
+  $('splits').innerHTML=split('Connexion',[['Google',goo,'#4285F4'],['Apple',app,'#cfcfd6']])+split('Appareil',[['iPhone/iPad',ios,'#3BA7E0'],['Android',and,'#2FB26B'],['Ordinateur',pc,'#F5A800']])+split('Où ils jouent',[['Site',web,'#E0589F'],['Appli',appli,'#FF4F00']])+(top.length?'<h2>Villes</h2><div class="lg sub">'+top.map(function(c){return esc(c)+' <b style="color:var(--ink)">'+cities[c]+'</b>'}).join(' · ')+'</div>':'');
+  list();
+  $('upd').textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+function list(){
+  var now=Date.now(),q=srch.toLowerCase();
+  var rows=(data.players||[]).filter(function(r){
+    if(flt==='new'&&!(r.created&&now-new Date(r.created)<7*DAY))return false;
+    if(flt==='act'&&!(r.seen&&now-new Date(r.seen)<7*DAY))return false;
+    if((flt==='google'||flt==='apple')&&(r.prov||[]).indexOf(flt)<0)return false;
+    if(flt==='web'&&r._o.app!=='Site')return false;
+    if(q&&[r.pseudo,r.city,r.email,r.country].join(' ').toLowerCase().indexOf(q)<0)return false;
+    return true});
+  if(!rows.length){$('list').innerHTML='<div class="empty">Aucun joueur</div>';return}
+  $('list').innerHTML=rows.map(function(r){
+    var o=r._o,nm=r.pseudo||'Sans pseudo',on=r.seen&&now-new Date(r.seen)<5*60000,isNew=r.created&&now-new Date(r.created)<7*DAY;
+    var av=r.photo&&/^data:image\/|^https:\/\//.test(r.photo)?'<img src="'+esc(r.photo)+'" alt="">':esc(nm.charAt(0).toUpperCase());
+    var info=[r.city,r.age?r.age+' ans':'',r.country].filter(Boolean).map(esc).join(' · ');
+    var w=r.played?Math.round(100*r.wins/r.played):0;
+    var tags=(r.prov||[]).map(function(p){return p==='google'?'<span class="tag g">Google</span>':p==='apple'?'<span class="tag a"> Apple</span>':'<span class="tag">'+esc(p)+'</span>'}).join('')
+      +(o.dev!=='?'?'<span class="tag">'+esc(o.dev)+(o.app?' · '+o.app:'')+'</span>':'')
+      +(isNew?'<span class="tag n">Nouveau</span>':'')
+      +(r.best?'<span class="tag">⭐ '+esc(tn(r.best))+'</span>':'');
+    return '<div class="pl"><div class="av'+(on?' on':'')+'" style="background:hsl('+hue(nm)+',55%,42%)">'+av+'</div>'
+      +'<div><div class="nm">'+esc(nm)+(r.emo?' '+esc(r.emo):'')+'</div><div class="sub">'+(info||'<i>ville et âge non renseignés</i>')+'</div>'
+      +(r.email?'<div class="sub" style="font-size:12px">'+esc(r.email)+'</div>':'')+'<div class="tags">'+tags+'</div></div>'
+      +'<div class="rt"><b>'+(r.played||0)+'</b> parties<br>'+(r.played?w+' % victoires<br>':'')+'niv. '+(r.lv||0)+'<br>inscrit '+fdate(r.created)+'<br>vu '+ago(r.seen)+'</div></div>';
+  }).join('');
+}
+function refresh(){return rpc('quizora_admin_overview').then(function(d){data=d;render()})}
+function login(t){tok=t;return refresh().then(function(){if(!load('joute-admin-pk'))store('joute-admin',tok);bioUi();$('gate').hidden=true;$('app').hidden=false})}
+$('ref').onclick=function(){var b=this;b.disabled=true;refresh().then(function(){toast('À jour')}).catch(function(e){toast('Erreur : '+e.message)}).then(function(){b.disabled=false})};
+document.querySelectorAll('#flt .chip').forEach(function(c){c.onclick=function(){document.querySelectorAll('#flt .chip').forEach(function(x){x.classList.toggle('on',x===c)});flt=c.dataset.f;list()}});
+var sT;$('q').oninput=function(){var v=this.value.trim();clearTimeout(sT);sT=setTimeout(function(){srch=v;list()},200)};
+$('out').onclick=function(){store('joute-admin',null);location.reload()};
+setInterval(function(){if(!$('app').hidden&&document.visibilityState==='visible')refresh().catch(function(){})},60000);
+var B64={e:function(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},d:function(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}};
+function bioOk(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.crypto&&crypto.subtle&&window.isSecureContext)}
+var FSALT=new TextEncoder().encode('joute-admin-prf-salt-v2-000000000').slice(0,32);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function bioUi(){var v=null;try{v=JSON.parse(load('joute-admin-pk'))}catch(e){}$('bioSet').hidden=!bioOk()||!!(v&&v.mode==='prf'&&v.salt===B64.e(FSALT))}
+function pkFetch(id){return fetch(API+'admin_pk_get',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_id:id})}).then(function(r){return r.ok?r.json():null})}
+function decryptWith(v,prf){return aesKey(prf).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:B64.d(v.iv)},k,B64.d(v.ct))}).then(function(pt){return new TextDecoder().decode(pt)})}
+/* Empreinte sans rien en local : passkey découvrable + sauvegarde chiffrée côté serveur */
+function bioDiscover(){
+  return navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:FSALT}}}}}).then(function(a){
+    var r=a.getClientExtensionResults&&a.getClientExtensionResults(),prf=r&&r.prf&&r.prf.results&&r.prf.results.first?new Uint8Array(r.prf.results.first):null,id=B64.e(a.rawId);
+    if(!prf)throw new Error('prf');
+    return pkFetch(id).then(function(v){if(!v)throw new Error('inconnue');store('joute-admin-pk',JSON.stringify(v));return decryptWith(v,prf)});
+  });
+}
+function aesKey(prf){return crypto.subtle.importKey('raw',prf,'HKDF',false,['deriveKey']).then(function(k){return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(16),info:new TextEncoder().encode('joute-admin')},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})}
+function prfGet(credId,salt){return navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:B64.d(credId)}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:B64.d(salt)}}}}}).then(function(a){var r=a.getClientExtensionResults&&a.getClientExtensionResults();return r&&r.prf&&r.prf.results&&r.prf.results.first?new Uint8Array(r.prf.results.first):null})}
+$('bioSet').onclick=function(){
+  var salt=FSALT,credId;
+  navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Joute admin',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'admin@joute',displayName:'Joute admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',requireResidentKey:true,userVerification:'required'},timeout:60000,extensions:{prf:{eval:{first:salt}}}}})
+  .then(function(c){credId=B64.e(c.rawId);var r=c.getClientExtensionResults&&c.getClientExtensionResults();if(r&&r.prf&&r.prf.results&&r.prf.results.first)return new Uint8Array(r.prf.results.first);if(r&&r.prf&&r.prf.enabled===false)return null;return prfGet(credId,B64.e(salt))})
+  .then(function(prf){
+    if(!prf){store('joute-admin-pk',JSON.stringify({id:credId,mode:'gate'}));store('joute-admin',tok);toast('Empreinte activée');bioUi();return}
+    return aesKey(prf).then(function(k){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(tok)).then(function(ct){store('joute-admin-pk',JSON.stringify({id:credId,mode:'prf',salt:B64.e(salt),iv:B64.e(iv),ct:B64.e(ct)}));store('joute-admin',null);rpc('admin_pk_save',{p_id:credId,p_salt:B64.e(salt),p_iv:B64.e(iv),p_ct:B64.e(ct)}).catch(function(){});toast('Empreinte activée — plus besoin de la clé');bioUi()})});
+  }).catch(function(e){var inapp=/FBAN|FBAV|Instagram|GSA\/|CriOS|FxiOS|Line\/|Snapchat|wv\)/.test(navigator.userAgent);toast('Empreinte non activée ('+(e&&e.name||'erreur')+')'+(inapp||(e&&e.name==='NotAllowedError')?' — ouvre joute.co/q/admin directement dans Safari':''))});
+};
+function bioUnlock(){
+  var v;try{v=JSON.parse(load('joute-admin-pk'))}catch(e){}
+  $('gerr').textContent='';
+  (!v?bioDiscover():v.mode==='prf'?prfGet(v.id,v.salt).then(function(prf){if(!prf)throw new Error('prf');return aesKey(prf).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:B64.d(v.iv)},k,B64.d(v.ct))}).then(function(pt){return new TextDecoder().decode(pt)})})
+   :navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:B64.d(v.id)}],userVerification:'required',timeout:60000}}).then(function(){return load('joute-admin')}))
+  .then(function(t){if(!t)throw new Error('vide');return login(t)}).catch(function(e){$('gerr').textContent=e&&e.name==='NotAllowedError'?'Annulé — touche à nouveau le bouton':(e&&e.message==='inconnue'?'Empreinte pas encore enregistrée : entre la clé une fois puis « Activer l\'empreinte »':'Échec du déverrouillage');if(e&&e.message==='inconnue'){$('keyBox').hidden=false}})
+}
+$('bioGo').onclick=bioUnlock;
+$('bioKey').onclick=function(){$('bioBox').hidden=true;$('keyBox').hidden=false};
+function showGate(msg){$('app').hidden=true;$('gate').hidden=false;$('gerr').textContent=msg||'';var has=bioOk();$('bioBox').hidden=!has;$('keyBox').hidden=has}
+$('go').onclick=function(){var t=$('tok').value.trim();if(!t)return;login(t).then(function(){if(!$('bioSet').hidden){$('bioSet').classList.add('k');toast('Touche « Activer l\'empreinte » en haut : la prochaine fois, ton pouce suffira')}}).catch(function(){showGate('Clé incorrecte')})};
+$('tok').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+var saved=load('joute-admin');if(load('joute-admin-pk')&&bioOk()){showGate()}else if(saved)login(saved).catch(function(){store('joute-admin',null);showGate()});else showGate();
+
+})();
+</script>
+</body>
+</html>
